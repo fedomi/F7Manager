@@ -22,6 +22,15 @@ interface TeamDao {
 
     @Query("UPDATE team SET name = :name WHERE id = 1")
     suspend fun rename(name: String)
+
+    @Query("SELECT crestPath FROM team WHERE id = 1")
+    suspend fun crestPath(): String?
+
+    @Query("UPDATE team SET crestPath = :path WHERE id = 1")
+    suspend fun setCrestPath(path: String?)
+
+    @Query("UPDATE team SET primaryColor = :primary, playerTextColor = :playerText WHERE id = 1")
+    suspend fun setColors(primary: Int, playerText: Int)
 }
 
 @Dao
@@ -103,6 +112,12 @@ abstract class MatchDao {
     )
     abstract fun observeMatchPlayers(id: Long): Flow<List<MatchPlayer>>
 
+    @Query("SELECT * FROM matches WHERE id = :id")
+    abstract suspend fun getMatch(id: Long): Match?
+
+    @Query("SELECT * FROM match_players WHERE matchId = :id")
+    abstract suspend fun getMatchPlayers(id: Long): List<MatchPlayer>
+
     @Insert
     abstract suspend fun insertMatch(match: Match): Long
 
@@ -114,6 +129,20 @@ abstract class MatchDao {
         val id = insertMatch(match)
         insertMatchPlayers(players.map { it.copy(matchId = id) })
         return id
+    }
+
+    @Query("UPDATE matches SET rival = :rival, dateMillis = :dateMillis, formation = :formation WHERE id = :id")
+    abstract suspend fun updateMatchInfo(id: Long, rival: String, dateMillis: Long, formation: String)
+
+    @Query("DELETE FROM match_players WHERE matchId = :id")
+    abstract suspend fun deleteMatchPlayers(id: Long)
+
+    /** Actualiza un partido abierto y sustituye por completo su convocatoria. */
+    @Transaction
+    open suspend fun updateMatch(id: Long, rival: String, dateMillis: Long, formation: String, players: List<MatchPlayer>) {
+        updateMatchInfo(id, rival, dateMillis, formation)
+        deleteMatchPlayers(id)
+        insertMatchPlayers(players.map { it.copy(matchId = id) })
     }
 
     @Query("UPDATE matches SET closed = 1, goalsFor = :goalsFor, goalsAgainst = :goalsAgainst WHERE id = :id")

@@ -11,6 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.f7manager.data.DEFAULT_PLAYER_TEXT_COLOR
+import com.f7manager.data.DEFAULT_PRIMARY_COLOR
 import com.f7manager.ui.AppViewModel
 import com.f7manager.ui.F7MainApp
 import com.f7manager.ui.TeamState
@@ -22,10 +24,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            F7Theme {
+            val vm: AppViewModel = viewModel(factory = AppViewModel.Factory)
+            val teamState by vm.team.collectAsStateWithLifecycle()
+            val currentTeam = (teamState as? TeamState.Loaded)?.team
+            F7Theme(
+                primaryColor = currentTeam?.primaryColor ?: DEFAULT_PRIMARY_COLOR,
+                playerTextColor = currentTeam?.playerTextColor ?: DEFAULT_PLAYER_TEXT_COLOR,
+            ) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    val vm: AppViewModel = viewModel(factory = AppViewModel.Factory)
-                    val teamState by vm.team.collectAsStateWithLifecycle()
                     when (val state = teamState) {
                         TeamState.Loading -> Unit
                         is TeamState.Loaded -> {
@@ -34,6 +40,10 @@ class MainActivity : ComponentActivity() {
                                 val players by vm.players.collectAsStateWithLifecycle()
                                 SetupScreen(
                                     players = players,
+                                    crestPath = vm.setupCrestPath,
+                                    crestBusy = vm.crestBusy,
+                                    onPickCrest = { vm.pickSetupCrest(it) },
+                                    onRemoveCrest = { vm.removeSetupCrest() },
                                     onAddPlayer = { name, number, position -> vm.addPlayer(name, number, position) },
                                     onDeletePlayer = { vm.deletePlayer(it) },
                                     onFinish = { name -> vm.createTeam(name) },

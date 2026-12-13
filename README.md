@@ -4,16 +4,19 @@ App Android para gestionar un equipo de fútbol 7.
 
 ## Qué hace
 
-- **Primer arranque**: creas tu equipo (nombre) y das de alta a tus jugadores (nombre, dorsal y posición).
+- **Primer arranque**: creas tu equipo (nombre y, si quieres, escudo) y das de alta a tus jugadores (nombre, dorsal y posición).
 - **Equipo** (pantalla principal): campo de fútbol 7 con tus jugadores colocados.
   - Elige la formación: 3-2-1, 2-3-1, 3-1-2, 2-2-2, 3-3, 2-1-2-1 o 1-3-2.
   - Pulsa un puesto para elegir al jugador de una lista. Si eliges a alguien que ya estaba en otro puesto, se intercambian.
   - Debajo del campo aparece el apartado de **suplentes** (todos los que no están en el campo).
+  - El **escudo** del club aparece junto al nombre del equipo.
+- **Personalizar equipo** (icono ⚙ arriba a la derecha): nombre, escudo, **color principal** de la interfaz y **color del texto** de los jugadores en el campo, con vista previa.
 - **Jugadores**: añadir, editar y borrar, con partidos jugados y goles de cada uno.
 - **Partidos**:
   1. *Nuevo partido*: nombre del rival, fecha y **convocados**.
   2. Después eliges formación y **titulares** entre los convocados (parte de la alineación actual).
-  3. Al terminar, **cierras el partido** con el resultado y los **goleadores**. El resultado se puede editar luego.
+  3. Mientras el partido no esté cerrado puedes **editar la convocatoria y la alineación**.
+  4. Al terminar, **cierras el partido** con el resultado y los **goleadores**. El resultado se puede editar luego.
 
 Los datos se guardan en el móvil (base de datos Room), sin conexión a internet.
 

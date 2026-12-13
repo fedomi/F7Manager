@@ -15,8 +15,8 @@ android {
         applicationId = "com.f7manager"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // Firma de release: lee keystore.properties (no se sube a git) si existe.

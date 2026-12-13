@@ -66,7 +66,10 @@ fun NewMatchScreen(vm: NewMatchViewModel, onBack: () -> Unit, onCreated: (Long) 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (vm.step == 0) "Nuevo partido · Convocatoria" else "Nuevo partido · Titulares") },
+                title = {
+                    val prefix = if (vm.isEditing) "Editar partido" else "Nuevo partido"
+                    Text(if (vm.step == 0) "$prefix · Convocatoria" else "$prefix · Titulares")
+                },
                 navigationIcon = {
                     IconButton(onClick = { if (vm.step == 1) vm.step = 0 else onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
@@ -97,7 +100,7 @@ fun NewMatchScreen(vm: NewMatchViewModel, onBack: () -> Unit, onCreated: (Long) 
                             onClick = { vm.save(onCreated) },
                             enabled = !vm.saving,
                             modifier = Modifier.weight(1f),
-                        ) { Text("Crear partido") }
+                        ) { Text(if (vm.isEditing) "Guardar cambios" else "Crear partido") }
                     }
                 }
             }

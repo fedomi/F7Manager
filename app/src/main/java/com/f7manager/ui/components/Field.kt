@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f7manager.model.Formation
 import com.f7manager.ui.theme.GoalkeeperColor
+import com.f7manager.ui.theme.LocalTeamColors
+import com.f7manager.ui.theme.contrastRatio
 import com.f7manager.ui.theme.PitchGreen
 import com.f7manager.ui.theme.PitchGreenDark
 
@@ -85,47 +87,94 @@ private fun SlotMarker(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val fill = when {
-        player == null -> Color.White.copy(alpha = 0.25f)
-        isGoalkeeper -> GoalkeeperColor
-        else -> MaterialTheme.colorScheme.primary
-    }
+    val teamColors = LocalTeamColors.current
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier
-                .size(CircleSize)
-                .clip(CircleShape)
-                .background(fill)
-                .border(2.dp, Color.White, CircleShape)
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = when {
-                    player == null -> if (onClick != null) "+" else ""
-                    player.number != null -> player.number.toString()
-                    else -> player.name.take(2).uppercase()
-                },
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = if (player == null) 24.sp else 18.sp,
+        if (player == null) {
+            PlayerCircle(
+                text = if (onClick != null) "+" else "",
+                fill = Color.White.copy(alpha = 0.25f),
+                textColor = Color.White,
+                onClick = onClick,
+                fontSize = 24,
+            )
+        } else {
+            PlayerToken(
+                player = player,
+                fill = if (isGoalkeeper) GoalkeeperColor else teamColors.primary,
+                textColor = teamColors.playerText,
+                onClick = onClick,
             )
         }
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = player?.name ?: label,
-            color = Color.White,
-            fontSize = 12.sp,
-            fontWeight = if (player != null) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color.Black.copy(alpha = 0.35f))
-                .padding(horizontal = 6.dp, vertical = 1.dp),
-        )
+        if (player == null) {
+            Spacer(Modifier.height(2.dp))
+            FieldLabel(label, Color.Black.copy(alpha = 0.35f), Color.White, bold = false)
+        }
     }
+}
+
+/**
+ * Ficha de un jugador tal como se ve en el campo: círculo con el dorsal y su nombre debajo.
+ * Si el color del texto no se lee sobre el relleno, se usa un tono oscuro o claro que sí.
+ */
+@Composable
+fun PlayerToken(
+    player: FieldPlayer,
+    fill: Color,
+    textColor: Color,
+    onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val readable = if (contrastRatio(fill, textColor) >= 2.5f) {
+        textColor
+    } else if (contrastRatio(fill, Color(0xFF1A1A1A)) >= contrastRatio(fill, Color.White)) {
+        Color(0xFF1A1A1A)
+    } else {
+        Color.White
+    }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        PlayerCircle(
+            text = player.number?.toString() ?: player.name.take(2).uppercase(),
+            fill = fill,
+            textColor = readable,
+            onClick = onClick,
+            fontSize = 18,
+        )
+        Spacer(Modifier.height(2.dp))
+        FieldLabel(player.name, fill.copy(alpha = 0.9f), readable, bold = true)
+    }
+}
+
+@Composable
+private fun PlayerCircle(text: String, fill: Color, textColor: Color, onClick: (() -> Unit)?, fontSize: Int) {
+    Box(
+        Modifier
+            .size(CircleSize)
+            .clip(CircleShape)
+            .background(fill)
+            .border(2.dp, Color.White, CircleShape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = text, color = textColor, fontWeight = FontWeight.Bold, fontSize = fontSize.sp)
+    }
+}
+
+@Composable
+private fun FieldLabel(text: String, background: Color, color: Color, bold: Boolean) {
+    Text(
+        text = text,
+        color = color,
+        fontSize = 12.sp,
+        fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .widthIn(max = SlotWidth)
+            .clip(RoundedCornerShape(6.dp))
+            .background(background)
+            .padding(horizontal = 6.dp, vertical = 1.dp),
+    )
 }
 
 @Composable

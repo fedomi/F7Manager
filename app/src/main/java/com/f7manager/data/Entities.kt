@@ -1,5 +1,6 @@
 package com.f7manager.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -13,12 +14,24 @@ enum class PlayerPosition(val label: String, val short: String) {
     DELANTERO("Delantero", "DEL"),
 }
 
+/** Color principal por defecto (verde), en ARGB. */
+const val DEFAULT_PRIMARY_COLOR: Int = -14975173 // 0xFF1B7F3B
+
+/** Color por defecto del texto de los jugadores en el campo (blanco). */
+const val DEFAULT_PLAYER_TEXT_COLOR: Int = -1 // 0xFFFFFFFF
+
 /** Solo hay un equipo, siempre con id = 1. */
 @Entity(tableName = "team")
 data class Team(
     @PrimaryKey val id: Int = 1,
     val name: String,
     val formation: String,
+    /** Ruta absoluta del PNG del escudo dentro de filesDir, o null si no hay. */
+    val crestPath: String? = null,
+    @ColumnInfo(defaultValue = "-14975173")
+    val primaryColor: Int = DEFAULT_PRIMARY_COLOR,
+    @ColumnInfo(defaultValue = "-1")
+    val playerTextColor: Int = DEFAULT_PLAYER_TEXT_COLOR,
 )
 
 @Entity(tableName = "players")

@@ -25,6 +25,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.f7manager.data.Team
+import com.f7manager.ui.screens.CustomizeTeamScreen
 import com.f7manager.ui.screens.LineupScreen
 import com.f7manager.ui.screens.MatchDetailScreen
 import com.f7manager.ui.screens.MatchesScreen
@@ -37,7 +38,10 @@ private object Routes {
     const val MATCHES = "matches"
     const val NEW_MATCH = "match/new"
     const val MATCH_DETAIL = "match/{matchId}"
+    const val EDIT_MATCH = "match/{matchId}/edit"
+    const val CUSTOMIZE = "team/customize"
     fun matchDetail(id: Long) = "match/$id"
+    fun editMatch(id: Long) = "match/$id/edit"
 }
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
@@ -86,7 +90,15 @@ fun F7MainApp(vm: AppViewModel, team: Team) {
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
             composable(Routes.LINEUP) {
-                LineupScreen(vm, team, onAddPlayers = { goToTab(Routes.PLAYERS) })
+                LineupScreen(
+                    vm,
+                    team,
+                    onAddPlayers = { goToTab(Routes.PLAYERS) },
+                    onCustomize = { nav.navigate(Routes.CUSTOMIZE) },
+                )
+            }
+            composable(Routes.CUSTOMIZE) {
+                CustomizeTeamScreen(vm, team, onBack = { nav.popBackStack() })
             }
             composable(Routes.PLAYERS) {
                 PlayersScreen(vm)
@@ -115,7 +127,24 @@ fun F7MainApp(vm: AppViewModel, team: Team) {
                 arguments = listOf(navArgument("matchId") { type = NavType.LongType }),
             ) {
                 val detailVm: MatchDetailViewModel = viewModel(factory = MatchDetailViewModel.Factory)
-                MatchDetailScreen(detailVm, teamName = team.name, onBack = { nav.popBackStack() })
+                MatchDetailScreen(
+                    detailVm,
+                    teamName = team.name,
+                    crestPath = team.crestPath,
+                    onBack = { nav.popBackStack() },
+                    onEditLineup = { nav.navigate(Routes.editMatch(detailVm.matchId)) },
+                )
+            }
+            composable(
+                Routes.EDIT_MATCH,
+                arguments = listOf(navArgument("matchId") { type = NavType.LongType }),
+            ) {
+                val editVm: NewMatchViewModel = viewModel(factory = NewMatchViewModel.Factory)
+                NewMatchScreen(
+                    editVm,
+                    onBack = { nav.popBackStack() },
+                    onCreated = { nav.popBackStack() },
+                )
             }
         }
     }

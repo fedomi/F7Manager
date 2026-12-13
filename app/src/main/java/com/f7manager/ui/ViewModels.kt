@@ -1,5 +1,6 @@
 package com.f7manager.ui
 
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -57,8 +58,48 @@ class AppViewModel(private val repo: F7Repository) : ViewModel() {
     val matches: StateFlow<List<Match>> = repo.matches
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun createTeam(name: String) = viewModelScope.launch { repo.createTeam(name) }
+    /** Escudo elegido durante la creación del equipo (aún sin equipo en la base de datos). */
+    var setupCrestPath by mutableStateOf<String?>(null)
+        private set
+
+    /** true mientras se procesa una imagen de escudo. */
+    var crestBusy by mutableStateOf(false)
+        private set
+
+    fun pickSetupCrest(uri: Uri) = viewModelScope.launch {
+        crestBusy = true
+        val path = repo.saveCrestImage(uri)
+        if (path != null) {
+            repo.deleteCrestImage(setupCrestPath)
+            setupCrestPath = path
+        }
+        crestBusy = false
+    }
+
+    fun removeSetupCrest() = viewModelScope.launch {
+        repo.deleteCrestImage(setupCrestPath)
+        setupCrestPath = null
+    }
+
+    fun createTeam(name: String) = viewModelScope.launch {
+        repo.createTeam(name, setupCrestPath)
+        setupCrestPath = null
+    }
+
     fun renameTeam(name: String) = viewModelScope.launch { repo.renameTeam(name) }
+
+    fun saveTeamSettings(name: String, primaryColor: Int, playerTextColor: Int) = viewModelScope.launch {
+        repo.renameTeam(name)
+        repo.setColors(primaryColor, playerTextColor)
+    }
+
+    fun changeCrest(uri: Uri) = viewModelScope.launch {
+        crestBusy = true
+        repo.saveCrestImage(uri)?.let { repo.setCrest(it) }
+        crestBusy = false
+    }
+
+    fun removeCrest() = viewModelScope.launch { repo.setCrest(null) }
     fun setFormation(name: String) = viewModelScope.launch { repo.setFormation(name) }
     fun assignSlot(slot: Int, playerId: Long?) = viewModelScope.launch { repo.assignSlot(slot, playerId) }
 
@@ -75,8 +116,18 @@ class AppViewModel(private val repo: F7Repository) : ViewModel() {
     }
 }
 
-/** Estado del asistente para crear un partido: primero convocados, después titulares. */
-class NewMatchViewModel(private val repo: F7Repository) : ViewModel() {
+/**
+ * Estado del asistente para crear un partido: primero convocados, después titulares.
+ * Si la ruta trae un matchId, edita ese partido (abierto) en lugar de crear uno nuevo.
+ */
+class NewMatchViewModel(
+    private val repo: F7Repository,
+    savedStateHandle: SavedStateHandle,
+) : ViewModel() {
+    /** Id del partido que se edita, o null si es un partido nuevo. */
+    val editingMatchId: Long? = savedStateHandle.get<Long>("matchId")
+    val isEditing: Boolean get() = editingMatchId != null
+
     var loaded by mutableStateOf(false)
         private set
     var step by mutableIntStateOf(0)
@@ -98,13 +149,26 @@ class NewMatchViewModel(private val repo: F7Repository) : ViewModel() {
     init {
         viewModelScope.launch {
             val all = repo.players.first()
-            val lineup = repo.lineup.first()
-            val team = repo.team.first()
             players = all
             val ids = all.map { it.id }.toSet()
-            called.addAll(all.map { it.id })
-            formationName = team?.formation ?: Formations.DEFAULT
-            starters.putAll(lineup.filterValues { it in ids })
+            val editId = editingMatchId
+            val match = editId?.let { repo.getMatch(it) }
+            if (editId != null && match != null) {
+                // Partido existente: los jugadores borrados desde entonces se quedan fuera.
+                val saved = repo.getMatchPlayers(editId).filter { it.playerId in ids }
+                rival = match.rival
+                dateMillis = match.dateMillis
+                formationName = match.formation
+                val savedIds = saved.map { it.playerId }.toSet()
+                called.addAll(all.map { it.id }.filter { it in savedIds })
+                saved.forEach { mp -> if (mp.starter && mp.slot != null) starters[mp.slot] = mp.playerId }
+            } else {
+                val lineup = repo.lineup.first()
+                val team = repo.team.first()
+                called.addAll(all.map { it.id })
+                formationName = team?.formation ?: Formations.DEFAULT
+                starters.putAll(lineup.filterValues { it in ids })
+            }
             loaded = true
         }
     }
@@ -140,21 +204,38 @@ class NewMatchViewModel(private val repo: F7Repository) : ViewModel() {
         if (saving) return
         saving = true
         viewModelScope.launch {
-            val id = repo.createMatch(
-                rival = rival,
-                dateMillis = dateMillis,
-                formation = formationName,
-                calledIds = called.toList(),
-                starters = starters.toMap(),
-                allPlayers = players,
-            )
+            // Solo se guardan los puestos que existen en la formación elegida.
+            val slotCount = Formations.byName(formationName).slots.size
+            val validStarters = starters.filterKeys { it < slotCount }
+            val editId = editingMatchId
+            val id = if (editId != null) {
+                repo.updateMatch(
+                    id = editId,
+                    rival = rival,
+                    dateMillis = dateMillis,
+                    formation = formationName,
+                    calledIds = called.toList(),
+                    starters = validStarters,
+                    allPlayers = players,
+                )
+                editId
+            } else {
+                repo.createMatch(
+                    rival = rival,
+                    dateMillis = dateMillis,
+                    formation = formationName,
+                    calledIds = called.toList(),
+                    starters = validStarters,
+                    allPlayers = players,
+                )
+            }
             onSaved(id)
         }
     }
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { NewMatchViewModel(repository()) }
+            initializer { NewMatchViewModel(repository(), createSavedStateHandle()) }
         }
     }
 }
