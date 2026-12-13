@@ -1,0 +1,239 @@
+package com.f7manager.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.f7manager.data.Match
+import com.f7manager.data.MatchPlayer
+import com.f7manager.model.Formations
+import com.f7manager.ui.MatchDetailViewModel
+import com.f7manager.ui.components.ConfirmDialog
+import com.f7manager.ui.components.FieldPlayer
+import com.f7manager.ui.components.FootballField
+import com.f7manager.ui.components.NumberBadge
+import com.f7manager.ui.components.Stepper
+import com.f7manager.ui.components.formatDate
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MatchDetailScreen(vm: MatchDetailViewModel, teamName: String, onBack: () -> Unit) {
+    val match by vm.match.collectAsStateWithLifecycle()
+    val players by vm.players.collectAsStateWithLifecycle()
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(match?.let { "vs ${it.rival}" } ?: "Partido") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { confirmDelete = true }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Borrar partido")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        val m = match
+        if (m == null) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            return@Scaffold
+        }
+        val starters = players.filter { it.starter && it.slot != null }
+        val bench = players.filter { !it.starter || it.slot == null }
+        val bySlot = starters.associateBy { it.slot }
+        val formation = Formations.byName(m.formation)
+
+        Column(
+            Modifier
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                formatDate(m.dateMillis) + " · ${players.size} convocados",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            if (vm.editing) {
+                ResultEditor(vm, players, teamName, m.rival)
+            } else {
+                ResultCard(m, teamName, onEdit = { vm.startEditing() })
+                val scorers = players.filter { it.goals > 0 }.sortedByDescending { it.goals }
+                if (m.closed && scorers.isNotEmpty()) {
+                    Text("Goleadores", style = MaterialTheme.typography.titleMedium)
+                    Card(Modifier.fillMaxWidth()) {
+                        scorers.forEachIndexed { i, p ->
+                            if (i > 0) HorizontalDivider()
+                            ListItem(
+                                headlineContent = { Text(p.playerName) },
+                                leadingContent = { NumberBadge(p.playerNumber) },
+                                trailingContent = {
+                                    Text("⚽ × ${p.goals}", style = MaterialTheme.typography.titleMedium)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            Text("Titulares · ${formation.name}", style = MaterialTheme.typography.titleMedium)
+            FootballField(
+                formation = formation,
+                playerForSlot = { slot -> bySlot[slot]?.let { FieldPlayer(it.playerName, it.playerNumber) } },
+                onSlotClick = null,
+            )
+
+            Text("Suplentes (${bench.size})", style = MaterialTheme.typography.titleMedium)
+            if (bench.isEmpty()) {
+                Text("Ninguno.", style = MaterialTheme.typography.bodyMedium)
+            } else {
+                Card(Modifier.fillMaxWidth()) {
+                    bench.forEachIndexed { i, p ->
+                        if (i > 0) HorizontalDivider()
+                        ListItem(
+                            headlineContent = { Text(p.playerName) },
+                            leadingContent = { NumberBadge(p.playerNumber) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (confirmDelete) {
+        ConfirmDialog(
+            title = "Borrar partido",
+            message = "Se borrará el partido y sus goles. Esta acción no se puede deshacer.",
+            confirmText = "Borrar",
+            onConfirm = {
+                confirmDelete = false
+                vm.delete(onBack)
+            },
+            onDismiss = { confirmDelete = false },
+        )
+    }
+}
+
+@Composable
+private fun ResultCard(match: Match, teamName: String, onEdit: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (match.closed) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(teamName, Modifier.weight(1f), textAlign = TextAlign.End, maxLines = 2)
+                    Text(
+                        "  ${match.goalsFor} - ${match.goalsAgainst}  ",
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(match.rival, Modifier.weight(1f), maxLines = 2)
+                }
+                resultLabel(match)?.let {
+                    Text(it, color = resultColor(match) ?: MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                }
+                TextButton(onClick = onEdit) { Text("Editar resultado") }
+            } else {
+                Text("Partido pendiente", style = MaterialTheme.typography.titleMedium)
+                Text("Cuando termine, ciérralo con el resultado y los goleadores.", textAlign = TextAlign.Center)
+                Button(onClick = onEdit) { Text("Cerrar partido") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResultEditor(vm: MatchDetailViewModel, players: List<MatchPlayer>, teamName: String, rival: String) {
+    val tooMany = vm.assignedGoals > vm.goalsFor
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Resultado", style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(teamName, Modifier.weight(1f))
+                Stepper(vm.goalsFor, { vm.goalsFor = it })
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(rival, Modifier.weight(1f))
+                Stepper(vm.goalsAgainst, { vm.goalsAgainst = it })
+            }
+            HorizontalDivider()
+            Text("Goleadores", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Goles asignados: ${vm.assignedGoals} de ${vm.goalsFor}" +
+                    if (!tooMany && vm.assignedGoals < vm.goalsFor) " (el resto quedará sin goleador, p. ej. en propia)" else "",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (tooMany) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (tooMany) {
+                Text(
+                    "Hay más goles asignados que goles a favor.",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            players.forEach { p ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NumberBadge(p.playerNumber)
+                    Text(p.playerName, Modifier.weight(1f).padding(start = 12.dp))
+                    Stepper(vm.scorers[p.playerId] ?: 0, { v -> vm.changeScorer(p.playerId, v - (vm.scorers[p.playerId] ?: 0)) })
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(onClick = { vm.cancelEditing() }, modifier = Modifier.weight(1f)) { Text("Cancelar") }
+                Button(onClick = { vm.saveResult() }, enabled = !tooMany, modifier = Modifier.weight(1f)) {
+                    Text("Guardar")
+                }
+            }
+        }
+    }
+}

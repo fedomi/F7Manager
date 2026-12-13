@@ -1,0 +1,221 @@
+package com.f7manager.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.f7manager.F7App
+import com.f7manager.data.F7Repository
+import com.f7manager.data.Match
+import com.f7manager.data.MatchPlayer
+import com.f7manager.data.Player
+import com.f7manager.data.PlayerPosition
+import com.f7manager.data.PlayerStats
+import com.f7manager.data.Team
+import com.f7manager.model.Formations
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+private fun CreationExtras.repository(): F7Repository = (this[APPLICATION_KEY] as F7App).repository
+
+sealed interface TeamState {
+    data object Loading : TeamState
+    data class Loaded(val team: Team?) : TeamState
+}
+
+/** ViewModel compartido por las pantallas principales (equipo, jugadores, partidos). */
+class AppViewModel(private val repo: F7Repository) : ViewModel() {
+
+    val team: StateFlow<TeamState> = repo.team
+        .map<Team?, TeamState> { TeamState.Loaded(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TeamState.Loading)
+
+    val players: StateFlow<List<Player>> = repo.players
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val playerStats: StateFlow<List<PlayerStats>> = repo.playerStats
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val lineup: StateFlow<Map<Int, Long>> = repo.lineup
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    val matches: StateFlow<List<Match>> = repo.matches
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun createTeam(name: String) = viewModelScope.launch { repo.createTeam(name) }
+    fun renameTeam(name: String) = viewModelScope.launch { repo.renameTeam(name) }
+    fun setFormation(name: String) = viewModelScope.launch { repo.setFormation(name) }
+    fun assignSlot(slot: Int, playerId: Long?) = viewModelScope.launch { repo.assignSlot(slot, playerId) }
+
+    fun addPlayer(name: String, number: Int?, position: PlayerPosition) =
+        viewModelScope.launch { repo.addPlayer(name, number, position) }
+
+    fun updatePlayer(player: Player) = viewModelScope.launch { repo.updatePlayer(player) }
+    fun deletePlayer(player: Player) = viewModelScope.launch { repo.deletePlayer(player) }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer { AppViewModel(repository()) }
+        }
+    }
+}
+
+/** Estado del asistente para crear un partido: primero convocados, después titulares. */
+class NewMatchViewModel(private val repo: F7Repository) : ViewModel() {
+    var loaded by mutableStateOf(false)
+        private set
+    var step by mutableIntStateOf(0)
+    var rival by mutableStateOf("")
+    var dateMillis by mutableLongStateOf(System.currentTimeMillis())
+    var formationName by mutableStateOf(Formations.DEFAULT)
+    var players by mutableStateOf<List<Player>>(emptyList())
+        private set
+
+    /** Ids de los convocados. */
+    val called = mutableStateListOf<Long>()
+
+    /** Puesto -> id del titular. */
+    val starters = mutableStateMapOf<Int, Long>()
+
+    var saving by mutableStateOf(false)
+        private set
+
+    init {
+        viewModelScope.launch {
+            val all = repo.players.first()
+            val lineup = repo.lineup.first()
+            val team = repo.team.first()
+            players = all
+            val ids = all.map { it.id }.toSet()
+            called.addAll(all.map { it.id })
+            formationName = team?.formation ?: Formations.DEFAULT
+            starters.putAll(lineup.filterValues { it in ids })
+            loaded = true
+        }
+    }
+
+    fun toggleCalled(playerId: Long) {
+        if (playerId in called) {
+            called.remove(playerId)
+            starters.entries.firstOrNull { it.value == playerId }?.let { starters.remove(it.key) }
+        } else {
+            called.add(playerId)
+        }
+    }
+
+    fun setAllCalled(all: Boolean) {
+        called.clear()
+        if (all) called.addAll(players.map { it.id }) else starters.clear()
+    }
+
+    fun assign(slot: Int, playerId: Long?) {
+        if (playerId == null) {
+            starters.remove(slot)
+            return
+        }
+        val previous = starters[slot]
+        val oldSlot = starters.entries.firstOrNull { it.value == playerId }?.key
+        if (oldSlot != null && oldSlot != slot) {
+            if (previous != null) starters[oldSlot] = previous else starters.remove(oldSlot)
+        }
+        starters[slot] = playerId
+    }
+
+    fun save(onSaved: (Long) -> Unit) {
+        if (saving) return
+        saving = true
+        viewModelScope.launch {
+            val id = repo.createMatch(
+                rival = rival,
+                dateMillis = dateMillis,
+                formation = formationName,
+                calledIds = called.toList(),
+                starters = starters.toMap(),
+                allPlayers = players,
+            )
+            onSaved(id)
+        }
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer { NewMatchViewModel(repository()) }
+        }
+    }
+}
+
+/** Detalle de un partido y formulario para cerrarlo con resultado y goleadores. */
+class MatchDetailViewModel(
+    private val repo: F7Repository,
+    savedStateHandle: SavedStateHandle,
+) : ViewModel() {
+    val matchId: Long = checkNotNull(savedStateHandle.get<Long>("matchId"))
+
+    val match: StateFlow<Match?> = repo.match(matchId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val players: StateFlow<List<MatchPlayer>> = repo.matchPlayers(matchId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    var editing by mutableStateOf(false)
+        private set
+    var goalsFor by mutableIntStateOf(0)
+    var goalsAgainst by mutableIntStateOf(0)
+    val scorers = mutableStateMapOf<Long, Int>()
+
+    val assignedGoals: Int get() = scorers.values.sum()
+
+    fun startEditing() {
+        val m = match.value ?: return
+        goalsFor = m.goalsFor ?: 0
+        goalsAgainst = m.goalsAgainst ?: 0
+        scorers.clear()
+        players.value.filter { it.goals > 0 }.forEach { scorers[it.playerId] = it.goals }
+        editing = true
+    }
+
+    fun cancelEditing() {
+        editing = false
+    }
+
+    fun changeScorer(playerId: Long, delta: Int) {
+        val value = ((scorers[playerId] ?: 0) + delta).coerceAtLeast(0)
+        if (delta > 0 && assignedGoals >= goalsFor) goalsFor = assignedGoals + 1
+        scorers[playerId] = value
+    }
+
+    fun saveResult() {
+        viewModelScope.launch {
+            repo.closeMatch(matchId, goalsFor, goalsAgainst, scorers.toMap())
+            editing = false
+        }
+    }
+
+    fun delete(onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            repo.deleteMatch(matchId)
+            onDeleted()
+        }
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer { MatchDetailViewModel(repository(), createSavedStateHandle()) }
+        }
+    }
+}

@@ -1,0 +1,122 @@
+package com.f7manager.ui
+
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.f7manager.data.Team
+import com.f7manager.ui.screens.LineupScreen
+import com.f7manager.ui.screens.MatchDetailScreen
+import com.f7manager.ui.screens.MatchesScreen
+import com.f7manager.ui.screens.NewMatchScreen
+import com.f7manager.ui.screens.PlayersScreen
+
+private object Routes {
+    const val LINEUP = "lineup"
+    const val PLAYERS = "players"
+    const val MATCHES = "matches"
+    const val NEW_MATCH = "match/new"
+    const val MATCH_DETAIL = "match/{matchId}"
+    fun matchDetail(id: Long) = "match/$id"
+}
+
+private data class Tab(val route: String, val label: String, val icon: ImageVector)
+
+private val tabs = listOf(
+    Tab(Routes.LINEUP, "Equipo", Icons.Default.Home),
+    Tab(Routes.PLAYERS, "Jugadores", Icons.Default.Person),
+    Tab(Routes.MATCHES, "Partidos", Icons.AutoMirrored.Filled.List),
+)
+
+@Composable
+fun F7MainApp(vm: AppViewModel, team: Team) {
+    val nav = rememberNavController()
+    val backStack by nav.currentBackStackEntryAsState()
+    val route = backStack?.destination?.route
+    val showBar = tabs.any { it.route == route }
+
+    fun goToTab(target: String) {
+        nav.navigate(target) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (showBar) {
+                NavigationBar {
+                    tabs.forEach { tab ->
+                        NavigationBarItem(
+                            selected = route == tab.route,
+                            onClick = { goToTab(tab.route) },
+                            icon = { Icon(tab.icon, contentDescription = null) },
+                            label = { Text(tab.label) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(
+            navController = nav,
+            startDestination = Routes.LINEUP,
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+        ) {
+            composable(Routes.LINEUP) {
+                LineupScreen(vm, team, onAddPlayers = { goToTab(Routes.PLAYERS) })
+            }
+            composable(Routes.PLAYERS) {
+                PlayersScreen(vm)
+            }
+            composable(Routes.MATCHES) {
+                MatchesScreen(
+                    vm,
+                    onNewMatch = { nav.navigate(Routes.NEW_MATCH) },
+                    onOpenMatch = { nav.navigate(Routes.matchDetail(it)) },
+                )
+            }
+            composable(Routes.NEW_MATCH) {
+                val newVm: NewMatchViewModel = viewModel(factory = NewMatchViewModel.Factory)
+                NewMatchScreen(
+                    newVm,
+                    onBack = { nav.popBackStack() },
+                    onCreated = { id ->
+                        nav.navigate(Routes.matchDetail(id)) {
+                            popUpTo(Routes.NEW_MATCH) { inclusive = true }
+                        }
+                    },
+                )
+            }
+            composable(
+                Routes.MATCH_DETAIL,
+                arguments = listOf(navArgument("matchId") { type = NavType.LongType }),
+            ) {
+                val detailVm: MatchDetailViewModel = viewModel(factory = MatchDetailViewModel.Factory)
+                MatchDetailScreen(detailVm, teamName = team.name, onBack = { nav.popBackStack() })
+            }
+        }
+    }
+}

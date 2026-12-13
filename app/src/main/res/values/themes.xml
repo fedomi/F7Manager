@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.F7Manager" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

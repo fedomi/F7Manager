@@ -1,0 +1,43 @@
+# F7 Manager
+
+App Android para gestionar un equipo de fútbol 7.
+
+## Qué hace
+
+- **Primer arranque**: creas tu equipo (nombre) y das de alta a tus jugadores (nombre, dorsal y posición).
+- **Equipo** (pantalla principal): campo de fútbol 7 con tus jugadores colocados.
+  - Elige la formación: 3-2-1, 2-3-1, 3-1-2, 2-2-2, 3-3, 2-1-2-1 o 1-3-2.
+  - Pulsa un puesto para elegir al jugador de una lista. Si eliges a alguien que ya estaba en otro puesto, se intercambian.
+  - Debajo del campo aparece el apartado de **suplentes** (todos los que no están en el campo).
+- **Jugadores**: añadir, editar y borrar, con partidos jugados y goles de cada uno.
+- **Partidos**:
+  1. *Nuevo partido*: nombre del rival, fecha y **convocados**.
+  2. Después eliges formación y **titulares** entre los convocados (parte de la alineación actual).
+  3. Al terminar, **cierras el partido** con el resultado y los **goleadores**. El resultado se puede editar luego.
+
+Los datos se guardan en el móvil (base de datos Room), sin conexión a internet.
+
+## Cómo abrirlo
+
+1. Android Studio → *File › Open* → selecciona esta carpeta (`F7Manager`).
+2. Espera a que termine el *Gradle sync* (la primera vez descarga dependencias).
+3. Pulsa ▶ *Run* con un emulador o un móvil conectado (Android 8.0 o superior).
+
+## Tecnología
+
+Kotlin 2.1 · Jetpack Compose (Material 3) · Room 2.6 · Navigation Compose · AGP 8.7 · Gradle 8.11 · minSdk 26 / targetSdk 35.
+
+## Estructura
+
+```
+app/src/main/java/com/f7manager/
+├── MainActivity.kt          Arranque: pantalla de creación de equipo o app principal
+├── F7App.kt                 Application con el repositorio
+├── data/                    Room: entidades, DAOs, base de datos y repositorio
+├── model/Formations.kt      Formaciones de fútbol 7 y posición de cada puesto en el campo
+└── ui/
+    ├── F7MainApp.kt         Navegación y barra inferior (Equipo, Jugadores, Partidos)
+    ├── ViewModels.kt
+    ├── components/          Campo de fútbol, selector de jugadores, diálogos
+    └── screens/             Pantallas
+```
