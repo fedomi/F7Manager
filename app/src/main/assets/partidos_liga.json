@@ -1,0 +1,191 @@
+{
+  "liga": "Liga Diario 2026-2027",
+  "torneo": "Torneo de Apertura",
+  "grupo": "LUNES HORTALEZA-MANOTERAS",
+  "equipo": "C.D.E. Vascón La GRUA",
+  "fuente": "https://ligasfutbolsiete.com/liga-diario-2026-2027/resultados?group=622&team=vascon",
+  "fecha_consulta": "2026-12-14",
+  "zona_horaria": "Europe/Madrid",
+  "partidos": [
+    {
+      "jornada": 1,
+      "fecha": "2026-10-26",
+      "hora": "20:30",
+      "local": "Villanos",
+      "visitante": "C.D.E. Vascón La GRUA",
+      "goles_local": 3,
+      "goles_visitante": 0,
+      "instalacion": "Spartac Manoteras · Spartac C2"
+    },
+    {
+      "jornada": 2,
+      "fecha": "2026-10-21",
+      "hora": "21:30",
+      "local": "C.D.E. Vascón La GRUA",
+      "visitante": "Manchourizo United",
+      "goles_local": 6,
+      "goles_visitante": 5,
+      "instalacion": "Spartac Manoteras · Spartac C1"
+    },
+    {
+      "jornada": 3,
+      "fecha": "2026-11-16",
+      "hora": "22:00",
+      "local": "C.D.E. Vascón La GRUA",
+      "visitante": "Questra Team",
+      "goles_local": 7,
+      "goles_visitante": 3,
+      "instalacion": "Spartac Manoteras · Spartac C1"
+    },
+    {
+      "jornada": 4,
+      "fecha": "2026-11-23",
+      "hora": "20:30",
+      "local": "PSJ Madako Sport",
+      "visitante": "C.D.E. Vascón La GRUA",
+      "goles_local": 2,
+      "goles_visitante": 7,
+      "instalacion": "Spartac Manoteras · Spartac C1"
+    },
+    {
+      "jornada": 5,
+      "fecha": "2026-11-30",
+      "hora": "20:30",
+      "local": "C.D.E. Vascón La GRUA",
+      "visitante": "Kobetas",
+      "goles_local": 11,
+      "goles_visitante": 0,
+      "instalacion": "Spartac Manoteras · Spartac C2"
+    },
+    {
+      "jornada": 6,
+      "fecha": "2026-12-14",
+      "hora": "20:00",
+      "local": "Petados F.C.",
+      "visitante": "C.D.E. Vascón La GRUA",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Richmond · Richmond F7"
+    },
+    {
+      "jornada": 7,
+      "fecha": "2026-12-21",
+      "hora": "22:00",
+      "local": "Hispanidad F.c.",
+      "visitante": "C.D.E. Vascón La GRUA",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C1"
+    },
+    {
+      "jornada": 8,
+      "fecha": "2027-01-11",
+      "hora": "21:30",
+      "local": "C.D.E. Vascón La GRUA",
+      "visitante": "Mezcladito",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C2"
+    },
+    {
+      "jornada": 9,
+      "fecha": "2027-01-18",
+      "hora": "20:30",
+      "local": "Olympic de Tiberio",
+      "visitante": "C.D.E. Vascón La GRUA",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C2"
+    },
+    {
+      "jornada": 10,
+      "fecha": "2027-01-25",
+      "hora": "21:00",
+      "local": "C.D.E. Vascón La GRUA",
+      "visitante": "PSJ Madako Sport",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Richmond · Richmond F7"
+    },
+    {
+      "jornada": 11,
+      "fecha": "2027-02-01",
+      "hora": "20:30",
+      "local": "Mezcladito",
+      "visitante": "C.D.E. Vascón La GRUA",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C2"
+    },
+    {
+      "jornada": 12,
+      "fecha": "2027-02-08",
+      "hora": "20:30",
+      "local": "Manchourizo United",
+      "visitante": "C.D.E. Vascón La GRUA",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C1"
+    },
+    {
+      "jornada": 13,
+      "fecha": "2027-02-15",
+      "hora": "21:30",
+      "local": "Questra Team",
+      "visitante": "C.D.E. Vascón La GRUA",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C2"
+    },
+    {
+      "jornada": 14,
+      "fecha": "2027-02-22",
+      "hora": "20:30",
+      "local": "C.D.E. Vascón La GRUA",
+      "visitante": "Villanos",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C1"
+    },
+    {
+      "jornada": 15,
+      "fecha": "2027-03-01",
+      "hora": "20:30",
+      "local": "C.D.E. Vascón La GRUA",
+      "visitante": "Hispanidad F.c.",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C2"
+    },
+    {
+      "jornada": 16,
+      "fecha": "2027-03-08",
+      "hora": "20:30",
+      "local": "Kobetas",
+      "visitante": "C.D.E. Vascón La GRUA",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C2"
+    },
+    {
+      "jornada": 17,
+      "fecha": "2027-03-15",
+      "hora": "22:00",
+      "local": "C.D.E. Vascón La GRUA",
+      "visitante": "Olympic de Tiberio",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C1"
+    },
+    {
+      "jornada": 18,
+      "fecha": "2027-03-29",
+      "hora": "22:00",
+      "local": "C.D.E. Vascón La GRUA",
+      "visitante": "Petados F.C.",
+      "goles_local": null,
+      "goles_visitante": null,
+      "instalacion": "Spartac Manoteras · Spartac C1"
+    }
+  ]
+}

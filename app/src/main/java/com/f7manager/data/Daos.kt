@@ -115,6 +115,15 @@ abstract class MatchDao {
     @Query("SELECT * FROM matches WHERE id = :id")
     abstract suspend fun getMatch(id: Long): Match?
 
+    @Query("SELECT * FROM matches")
+    abstract suspend fun getAllMatches(): List<Match>
+
+    @Update
+    abstract suspend fun update(match: Match)
+
+    @Query("UPDATE matches SET calendarEventId = :eventId WHERE id = :id")
+    abstract suspend fun setCalendarEventId(id: Long, eventId: Long?)
+
     @Query("SELECT * FROM match_players WHERE matchId = :id")
     abstract suspend fun getMatchPlayers(id: Long): List<MatchPlayer>
 
@@ -131,16 +140,26 @@ abstract class MatchDao {
         return id
     }
 
-    @Query("UPDATE matches SET rival = :rival, dateMillis = :dateMillis, formation = :formation WHERE id = :id")
-    abstract suspend fun updateMatchInfo(id: Long, rival: String, dateMillis: Long, formation: String)
+    @Query(
+        "UPDATE matches SET rival = :rival, dateMillis = :dateMillis, formation = :formation, " +
+            "location = :location WHERE id = :id"
+    )
+    abstract suspend fun updateMatchInfo(id: Long, rival: String, dateMillis: Long, formation: String, location: String?)
 
     @Query("DELETE FROM match_players WHERE matchId = :id")
     abstract suspend fun deleteMatchPlayers(id: Long)
 
     /** Actualiza un partido abierto y sustituye por completo su convocatoria. */
     @Transaction
-    open suspend fun updateMatch(id: Long, rival: String, dateMillis: Long, formation: String, players: List<MatchPlayer>) {
-        updateMatchInfo(id, rival, dateMillis, formation)
+    open suspend fun updateMatch(
+        id: Long,
+        rival: String,
+        dateMillis: Long,
+        formation: String,
+        location: String?,
+        players: List<MatchPlayer>,
+    ) {
+        updateMatchInfo(id, rival, dateMillis, formation, location)
         deleteMatchPlayers(id)
         insertMatchPlayers(players.map { it.copy(matchId = id) })
     }

@@ -69,6 +69,16 @@ data class Match(
     val closed: Boolean = false,
     val goalsFor: Int? = null,
     val goalsAgainst: Int? = null,
+    /** Instalación / campo donde se juega. */
+    val location: String? = null,
+    /** Jornada de la liga, si viene de la liga. */
+    val round: Int? = null,
+    /** true = jugamos de local, false = de visitante, null = no se sabe. */
+    val home: Boolean? = null,
+    /** Identificador del partido en la liga (para no importarlo dos veces). */
+    val leagueKey: String? = null,
+    /** Id del evento creado en el calendario del móvil. */
+    val calendarEventId: Long? = null,
 )
 
 /**

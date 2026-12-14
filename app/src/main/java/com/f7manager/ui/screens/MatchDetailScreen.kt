@@ -1,5 +1,6 @@
 package com.f7manager.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,7 +49,6 @@ import com.f7manager.data.Match
 import com.f7manager.data.MatchPlayer
 import com.f7manager.model.Formations
 import com.f7manager.ui.MatchDetailViewModel
-import com.f7manager.ui.components.ConfirmDialog
 import com.f7manager.ui.components.CrestImage
 import com.f7manager.ui.components.FieldPlayer
 import com.f7manager.ui.components.FootballField
@@ -111,10 +113,15 @@ fun MatchDetailScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                formatDateTime(m.dateMillis) + " · ${players.size} convocados",
+                (m.round?.let { "Jornada $it · " } ?: "") + formatDateTime(m.dateMillis) +
+                    (m.home?.let { if (it) " · Local" else " · Visitante" } ?: "") +
+                    " · ${players.size} convocados",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            m.location?.let {
+                Text("📍 $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
 
             if (vm.editing) {
                 ResultEditor(vm, players, teamName, m.rival)
@@ -125,7 +132,7 @@ fun MatchDetailScreen(
                     crestPath,
                     onEdit = { vm.startEditing() },
                     onEditLineup = onEditLineup,
-                    onAddToCalendar = { addMatchToCalendar(context, m.rival, teamName, m.dateMillis) },
+                    onAddToCalendar = { addMatchToCalendar(context, m.rival, teamName, m.dateMillis, m.location, m.round) },
                 )
                 val scorers = players.filter { it.goals > 0 }.sortedByDescending { it.goals }
                 if (m.closed && scorers.isNotEmpty()) {
@@ -170,15 +177,32 @@ fun MatchDetailScreen(
     }
 
     if (confirmDelete) {
-        ConfirmDialog(
-            title = "Borrar partido",
-            message = "Se borrará el partido y sus goles. Esta acción no se puede deshacer.",
-            confirmText = "Borrar",
-            onConfirm = {
-                confirmDelete = false
-                vm.delete(onBack)
+        val withEvent = vm.canDeleteEvent
+        var deleteEvent by remember { mutableStateOf(true) }
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Borrar partido") },
+            text = {
+                Column {
+                    Text("Se borrará el partido y sus goles. Esta acción no se puede deshacer.")
+                    if (withEvent) {
+                        Row(
+                            Modifier.fillMaxWidth().clickable { deleteEvent = !deleteEvent }.padding(top = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = deleteEvent, onCheckedChange = { deleteEvent = it })
+                            Text("¿Borrar también el evento del calendario?")
+                        }
+                    }
+                }
             },
-            onDismiss = { confirmDelete = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    vm.delete(withEvent && deleteEvent, onBack)
+                }) { Text("Borrar") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancelar") } },
         )
     }
 }

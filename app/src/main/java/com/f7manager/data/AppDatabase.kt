@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Team::class, Player::class, LineupSlot::class, Match::class, MatchPlayer::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -28,9 +28,20 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** v2 -> v3: datos de la liga y evento de calendario en los partidos. Conserva todos los datos. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE matches ADD COLUMN location TEXT")
+                db.execSQL("ALTER TABLE matches ADD COLUMN round INTEGER")
+                db.execSQL("ALTER TABLE matches ADD COLUMN home INTEGER")
+                db.execSQL("ALTER TABLE matches ADD COLUMN leagueKey TEXT")
+                db.execSQL("ALTER TABLE matches ADD COLUMN calendarEventId INTEGER")
+            }
+        }
+
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "f7manager.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

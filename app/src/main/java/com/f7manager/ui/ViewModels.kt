@@ -18,6 +18,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.f7manager.F7App
 import com.f7manager.data.F7Repository
+import com.f7manager.data.ImportPlan
+import com.f7manager.data.LeagueFixtures
 import com.f7manager.data.Match
 import com.f7manager.data.MatchPlayer
 import com.f7manager.data.Player
@@ -103,6 +105,12 @@ class AppViewModel(private val repo: F7Repository) : ViewModel() {
     }
 
     fun removeCrest() = viewModelScope.launch { repo.setCrest(null) }
+
+    /** Acceso al calendario del móvil (permisos y calendarios). */
+    val calendar get() = repo.calendar
+
+    /** Crea o actualiza los eventos de los partidos pendientes. Devuelve (creados, actualizados). */
+    suspend fun syncPendingToCalendar(calendarId: Long): Pair<Int, Int> = repo.syncPendingToCalendar(calendarId)
     fun setFormation(name: String) = viewModelScope.launch { repo.setFormation(name) }
     fun assignSlot(slot: Int, playerId: Long?) = viewModelScope.launch { repo.assignSlot(slot, playerId) }
 
@@ -135,6 +143,7 @@ class NewMatchViewModel(
         private set
     var step by mutableIntStateOf(0)
     var rival by mutableStateOf("")
+    var location by mutableStateOf("")
     /** Día y hora del partido (instante en milisegundos). Por defecto, hoy a las 21:00. */
     var dateMillis by mutableLongStateOf(todayAt(21))
 
@@ -164,6 +173,7 @@ class NewMatchViewModel(
                 // Partido existente: los jugadores borrados desde entonces se quedan fuera.
                 val saved = repo.getMatchPlayers(editId).filter { it.playerId in ids }
                 rival = match.rival
+                location = match.location ?: ""
                 dateMillis = match.dateMillis
                 formationName = match.formation
                 val savedIds = saved.map { it.playerId }.toSet()
@@ -224,6 +234,7 @@ class NewMatchViewModel(
                     calledIds = called.toList(),
                     starters = validStarters,
                     allPlayers = players,
+                    location = location,
                 )
                 editId
             } else {
@@ -234,6 +245,7 @@ class NewMatchViewModel(
                     calledIds = called.toList(),
                     starters = validStarters,
                     allPlayers = players,
+                    location = location,
                 )
             }
             onSaved(id)
@@ -294,9 +306,12 @@ class MatchDetailViewModel(
         }
     }
 
-    fun delete(onDeleted: () -> Unit) {
+    /** Si el partido tiene evento en el calendario y hay permiso para borrarlo. */
+    val canDeleteEvent: Boolean get() = match.value?.calendarEventId != null && repo.calendar.hasPermission
+
+    fun delete(deleteEvent: Boolean, onDeleted: () -> Unit) {
         viewModelScope.launch {
-            repo.deleteMatch(matchId)
+            repo.deleteMatch(matchId, deleteEvent)
             onDeleted()
         }
     }
@@ -339,6 +354,66 @@ class StandingsViewModel(private val store: StandingsStore) : ViewModel() {
     companion object {
         val Factory = viewModelFactory {
             initializer { StandingsViewModel(StandingsStore(this[APPLICATION_KEY] as F7App)) }
+        }
+    }
+}
+
+/** Importación de los partidos de la liga. */
+class LeagueImportViewModel(private val repo: F7Repository) : ViewModel() {
+    var fixtures by mutableStateOf<LeagueFixtures?>(null)
+        private set
+    var plan by mutableStateOf<List<ImportPlan>>(emptyList())
+        private set
+    var error by mutableStateOf<String?>(null)
+        private set
+    var busy by mutableStateOf(false)
+        private set
+    /** Resumen de la última importación hecha. */
+    var imported by mutableStateOf<ImportPlan.Summary?>(null)
+        private set
+
+    init {
+        viewModelScope.launch {
+            runCatching { repo.leagueFixtures.load() }
+                .onSuccess { setFixtures(it) }
+                .onFailure { error = "No se pudieron cargar los partidos de la liga" }
+        }
+    }
+
+    private suspend fun setFixtures(f: LeagueFixtures) {
+        fixtures = f
+        plan = repo.planLeagueImport(f.fixtures)
+        error = null
+    }
+
+    fun loadFile(uri: Uri, onResult: (String) -> Unit) {
+        viewModelScope.launch {
+            runCatching { repo.leagueFixtures.import(uri) }
+                .onSuccess {
+                    setFixtures(it)
+                    imported = null
+                    onResult("Archivo cargado: ${it.fixtures.size} partidos")
+                }
+                .onFailure { onResult("El archivo no es un calendario de partidos válido") }
+        }
+    }
+
+    fun import(onDone: (ImportPlan.Summary) -> Unit) {
+        val f = fixtures ?: return
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            val summary = repo.importLeague(f.fixtures)
+            plan = repo.planLeagueImport(f.fixtures)
+            imported = summary
+            busy = false
+            onDone(summary)
+        }
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer { LeagueImportViewModel(repository()) }
         }
     }
 }

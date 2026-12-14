@@ -112,7 +112,7 @@ fun NewMatchScreen(vm: NewMatchViewModel, teamName: String, onBack: () -> Unit, 
                         Button(
                             onClick = {
                                 vm.save { id ->
-                                    if (vm.addToCalendar) addMatchToCalendar(context, vm.rival, teamName, vm.dateMillis)
+                                    if (vm.addToCalendar) addMatchToCalendar(context, vm.rival, teamName, vm.dateMillis, vm.location)
                                     onCreated(id)
                                 }
                             },
@@ -150,6 +150,14 @@ private fun CallUpStep(vm: NewMatchViewModel, modifier: Modifier) {
                 label = { Text("Nombre del rival") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = vm.location,
+                onValueChange = { vm.location = it },
+                label = { Text("Instalación (opcional)") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

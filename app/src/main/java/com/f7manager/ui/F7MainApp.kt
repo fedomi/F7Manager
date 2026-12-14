@@ -27,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.f7manager.data.Team
 import com.f7manager.ui.screens.CustomizeTeamScreen
+import com.f7manager.ui.screens.LeagueImportScreen
 import com.f7manager.ui.screens.LineupScreen
 import com.f7manager.ui.screens.MatchDetailScreen
 import com.f7manager.ui.screens.MatchesScreen
@@ -43,6 +44,7 @@ private object Routes {
     const val MATCH_DETAIL = "match/{matchId}"
     const val EDIT_MATCH = "match/{matchId}/edit"
     const val CUSTOMIZE = "team/customize"
+    const val LEAGUE_IMPORT = "league/import"
     fun matchDetail(id: Long) = "match/$id"
     fun editMatch(id: Long) = "match/$id/edit"
 }
@@ -105,6 +107,10 @@ fun F7MainApp(vm: AppViewModel, team: Team) {
                 val standingsVm: StandingsViewModel = viewModel(factory = StandingsViewModel.Factory)
                 StandingsScreen(standingsVm, teamName = team.name)
             }
+            composable(Routes.LEAGUE_IMPORT) {
+                val importVm: LeagueImportViewModel = viewModel(factory = LeagueImportViewModel.Factory)
+                LeagueImportScreen(importVm, vm, onBack = { nav.popBackStack() })
+            }
             composable(Routes.CUSTOMIZE) {
                 CustomizeTeamScreen(vm, team, onBack = { nav.popBackStack() })
             }
@@ -116,6 +122,7 @@ fun F7MainApp(vm: AppViewModel, team: Team) {
                     vm,
                     onNewMatch = { nav.navigate(Routes.NEW_MATCH) },
                     onOpenMatch = { nav.navigate(Routes.matchDetail(it)) },
+                    onImportLeague = { nav.navigate(Routes.LEAGUE_IMPORT) },
                 )
             }
             composable(Routes.NEW_MATCH) {

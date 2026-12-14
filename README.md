@@ -16,8 +16,10 @@ App Android para gestionar un equipo de fútbol 7.
   1. *Nuevo partido*: nombre del rival, fecha, **hora** y **convocados**.
   2. Después eliges formación y **titulares** entre los convocados (parte de la alineación actual).
      Al crearlo puede abrir **Google Calendar** con el evento "⚽ Rival" ya rellenado (también desde el detalle del partido).
-  3. Mientras el partido no esté cerrado puedes **editar la convocatoria y la alineación**.
-  4. Al terminar, **cierras el partido** con el resultado y los **goleadores**. El resultado se puede editar luego.
+  3. **Importar partidos de la liga** (menú ⋮ de Partidos): carga las 18 jornadas de C.D.E. Vascón La GRUA (LUNES HORTALEZA-MANOTERAS) con fecha, hora, instalación y local/visitante; los jugados entran cerrados con su resultado. No duplica partidos que ya tuvieras. Se puede cargar un JSON más reciente.
+     **Añadir pendientes a Google Calendar**: crea (o actualiza) de una vez los eventos "⚽ Rival" de los partidos pendientes en el calendario que elijas.
+  4. Mientras el partido no esté cerrado puedes **editar la convocatoria y la alineación**.
+  5. Al terminar, **cierras el partido** con el resultado y los **goleadores**. El resultado se puede editar luego.
 - **Clasificación**: tabla del grupo LUNES HORTALEZA-MANOTERAS de la Liga Diario (con el resto de grupos del archivo en pestañas), tu equipo resaltado y los últimos resultados. Con ↻ cargas un JSON más reciente desde el móvil (por ejemplo, de Google Drive).
 
 Los datos se guardan en el móvil (base de datos Room), sin conexión a internet.
