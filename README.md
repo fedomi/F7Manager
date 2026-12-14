@@ -13,10 +13,12 @@ App Android para gestionar un equipo de fútbol 7.
 - **Personalizar equipo** (icono ⚙ arriba a la derecha): nombre, escudo, **color principal** de la interfaz y **color del texto** de los jugadores en el campo, con vista previa.
 - **Jugadores**: añadir, editar y borrar, con partidos jugados y goles de cada uno.
 - **Partidos**:
-  1. *Nuevo partido*: nombre del rival, fecha y **convocados**.
+  1. *Nuevo partido*: nombre del rival, fecha, **hora** y **convocados**.
   2. Después eliges formación y **titulares** entre los convocados (parte de la alineación actual).
+     Al crearlo puede abrir **Google Calendar** con el evento "⚽ Rival" ya rellenado (también desde el detalle del partido).
   3. Mientras el partido no esté cerrado puedes **editar la convocatoria y la alineación**.
   4. Al terminar, **cierras el partido** con el resultado y los **goleadores**. El resultado se puede editar luego.
+- **Clasificación**: tabla del grupo LUNES HORTALEZA-MANOTERAS de la Liga Diario (con el resto de grupos del archivo en pestañas), tu equipo resaltado y los últimos resultados. Con ↻ cargas un JSON más reciente desde el móvil (por ejemplo, de Google Drive).
 
 Los datos se guardan en el móvil (base de datos Room), sin conexión a internet.
 

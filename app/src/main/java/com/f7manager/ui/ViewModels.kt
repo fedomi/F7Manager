@@ -23,8 +23,11 @@ import com.f7manager.data.MatchPlayer
 import com.f7manager.data.Player
 import com.f7manager.data.PlayerPosition
 import com.f7manager.data.PlayerStats
+import com.f7manager.data.Standings
+import com.f7manager.data.StandingsStore
 import com.f7manager.data.Team
 import com.f7manager.model.Formations
+import com.f7manager.ui.components.todayAt
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -132,7 +135,11 @@ class NewMatchViewModel(
         private set
     var step by mutableIntStateOf(0)
     var rival by mutableStateOf("")
-    var dateMillis by mutableLongStateOf(System.currentTimeMillis())
+    /** Día y hora del partido (instante en milisegundos). Por defecto, hoy a las 21:00. */
+    var dateMillis by mutableLongStateOf(todayAt(21))
+
+    /** Abrir Google Calendar para crear el evento al guardar. */
+    var addToCalendar by mutableStateOf(editingMatchId == null)
     var formationName by mutableStateOf(Formations.DEFAULT)
     var players by mutableStateOf<List<Player>>(emptyList())
         private set
@@ -297,6 +304,41 @@ class MatchDetailViewModel(
     companion object {
         val Factory = viewModelFactory {
             initializer { MatchDetailViewModel(repository(), createSavedStateHandle()) }
+        }
+    }
+}
+
+/** Clasificación de la liga, cargada del JSON. */
+class StandingsViewModel(private val store: StandingsStore) : ViewModel() {
+    var standings by mutableStateOf<Standings?>(null)
+        private set
+    var loadError by mutableStateOf<String?>(null)
+        private set
+
+    init {
+        viewModelScope.launch {
+            runCatching { store.load() }
+                .onSuccess { standings = it }
+                .onFailure { loadError = "No se pudo cargar la clasificación" }
+        }
+    }
+
+    /** Importa un JSON nuevo. Devuelve el mensaje a mostrar al usuario. */
+    fun import(uri: Uri, onResult: (String) -> Unit) {
+        viewModelScope.launch {
+            runCatching { store.import(uri) }
+                .onSuccess {
+                    standings = it
+                    loadError = null
+                    onResult("Clasificación actualizada")
+                }
+                .onFailure { onResult("El archivo no es una clasificación válida") }
+        }
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer { StandingsViewModel(StandingsStore(this[APPLICATION_KEY] as F7App)) }
         }
     }
 }

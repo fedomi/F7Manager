@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.f7manager.data.Match
 import com.f7manager.ui.AppViewModel
-import com.f7manager.ui.components.formatDate
+import com.f7manager.ui.components.formatDateTime
 import com.f7manager.ui.theme.DrawColor
 import com.f7manager.ui.theme.LossColor
 import com.f7manager.ui.theme.WinColor
@@ -113,7 +113,7 @@ private fun MatchCard(match: Match, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text("vs ${match.rival}", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    formatDate(match.dateMillis) + " · " + match.formation,
+                    formatDateTime(match.dateMillis) + " · " + match.formation,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -51,7 +52,8 @@ import com.f7manager.ui.components.FieldPlayer
 import com.f7manager.ui.components.FootballField
 import com.f7manager.ui.components.NumberBadge
 import com.f7manager.ui.components.Stepper
-import com.f7manager.ui.components.formatDate
+import com.f7manager.ui.addMatchToCalendar
+import com.f7manager.ui.components.formatDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,6 +67,7 @@ fun MatchDetailScreen(
     val match by vm.match.collectAsStateWithLifecycle()
     val players by vm.players.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     Scaffold(
         topBar = {
@@ -108,7 +111,7 @@ fun MatchDetailScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                formatDate(m.dateMillis) + " · ${players.size} convocados",
+                formatDateTime(m.dateMillis) + " · ${players.size} convocados",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -116,7 +119,14 @@ fun MatchDetailScreen(
             if (vm.editing) {
                 ResultEditor(vm, players, teamName, m.rival)
             } else {
-                ResultCard(m, teamName, crestPath, onEdit = { vm.startEditing() }, onEditLineup = onEditLineup)
+                ResultCard(
+                    m,
+                    teamName,
+                    crestPath,
+                    onEdit = { vm.startEditing() },
+                    onEditLineup = onEditLineup,
+                    onAddToCalendar = { addMatchToCalendar(context, m.rival, teamName, m.dateMillis) },
+                )
                 val scorers = players.filter { it.goals > 0 }.sortedByDescending { it.goals }
                 if (m.closed && scorers.isNotEmpty()) {
                     Text("Goleadores", style = MaterialTheme.typography.titleMedium)
@@ -180,6 +190,7 @@ private fun ResultCard(
     crestPath: String?,
     onEdit: () -> Unit,
     onEditLineup: () -> Unit,
+    onAddToCalendar: () -> Unit,
 ) {
     Card(
         Modifier.fillMaxWidth(),
@@ -222,6 +233,7 @@ private fun ResultCard(
                 Text("Cuando termine, ciérralo con el resultado y los goleadores.", textAlign = TextAlign.Center)
                 Button(onClick = onEdit) { Text("Cerrar partido") }
                 OutlinedButton(onClick = onEditLineup) { Text("Editar convocatoria y alineación") }
+                TextButton(onClick = onAddToCalendar) { Text("📅  Añadir a Google Calendar") }
             }
         }
     }

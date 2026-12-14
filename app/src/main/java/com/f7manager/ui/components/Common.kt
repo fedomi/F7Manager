@@ -48,6 +48,11 @@ import com.f7manager.data.Player
 import com.f7manager.data.PlayerPosition
 import com.f7manager.model.Formations
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Date
 import java.util.Locale
 
@@ -56,6 +61,39 @@ private val spanish: Locale = Locale.forLanguageTag("es-ES")
 fun formatDate(millis: Long): String =
     SimpleDateFormat("EEE d MMM yyyy", spanish).format(Date(millis))
         .replaceFirstChar { it.titlecase(spanish) }
+
+/** "Lun 15 dic 2026 · 21:00" */
+fun formatDateTime(millis: Long): String =
+    formatDate(millis) + " · " + formatTime(millis)
+
+/** "21:00" */
+fun formatTime(millis: Long): String = SimpleDateFormat("HH:mm", spanish).format(Date(millis))
+
+private fun localDateTime(millis: Long): LocalDateTime =
+    LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneId.systemDefault())
+
+fun hourOf(millis: Long): Int = localDateTime(millis).hour
+fun minuteOf(millis: Long): Int = localDateTime(millis).minute
+
+/** El DatePicker trabaja con la medianoche UTC del día: convierte la fecha local a ese formato. */
+fun toDatePickerMillis(millis: Long): Long =
+    localDateTime(millis).toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+/** Cambia el día de [millis] por el elegido en el DatePicker (medianoche UTC), manteniendo la hora local. */
+fun withPickedDate(millis: Long, pickerUtcMillis: Long): Long {
+    val day = Instant.ofEpochMilli(pickerUtcMillis).atZone(ZoneOffset.UTC).toLocalDate()
+    return day.atTime(localDateTime(millis).toLocalTime().withSecond(0).withNano(0))
+        .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+}
+
+/** Cambia la hora local de [millis]. */
+fun withTime(millis: Long, hour: Int, minute: Int): Long =
+    localDateTime(millis).toLocalDate().atTime(hour, minute)
+        .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+/** Hoy a las [hour]:00, hora local. */
+fun todayAt(hour: Int): Long =
+    LocalDate.now().atTime(hour, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
 /** Círculo con el dorsal del jugador. */
 @Composable

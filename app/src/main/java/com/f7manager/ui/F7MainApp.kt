@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -31,11 +32,13 @@ import com.f7manager.ui.screens.MatchDetailScreen
 import com.f7manager.ui.screens.MatchesScreen
 import com.f7manager.ui.screens.NewMatchScreen
 import com.f7manager.ui.screens.PlayersScreen
+import com.f7manager.ui.screens.StandingsScreen
 
 private object Routes {
     const val LINEUP = "lineup"
     const val PLAYERS = "players"
     const val MATCHES = "matches"
+    const val STANDINGS = "standings"
     const val NEW_MATCH = "match/new"
     const val MATCH_DETAIL = "match/{matchId}"
     const val EDIT_MATCH = "match/{matchId}/edit"
@@ -50,6 +53,7 @@ private val tabs = listOf(
     Tab(Routes.LINEUP, "Equipo", Icons.Default.Home),
     Tab(Routes.PLAYERS, "Jugadores", Icons.Default.Person),
     Tab(Routes.MATCHES, "Partidos", Icons.AutoMirrored.Filled.List),
+    Tab(Routes.STANDINGS, "Clasificación", Icons.Default.Star),
 )
 
 @Composable
@@ -97,6 +101,10 @@ fun F7MainApp(vm: AppViewModel, team: Team) {
                     onCustomize = { nav.navigate(Routes.CUSTOMIZE) },
                 )
             }
+            composable(Routes.STANDINGS) {
+                val standingsVm: StandingsViewModel = viewModel(factory = StandingsViewModel.Factory)
+                StandingsScreen(standingsVm, teamName = team.name)
+            }
             composable(Routes.CUSTOMIZE) {
                 CustomizeTeamScreen(vm, team, onBack = { nav.popBackStack() })
             }
@@ -114,6 +122,7 @@ fun F7MainApp(vm: AppViewModel, team: Team) {
                 val newVm: NewMatchViewModel = viewModel(factory = NewMatchViewModel.Factory)
                 NewMatchScreen(
                     newVm,
+                    teamName = team.name,
                     onBack = { nav.popBackStack() },
                     onCreated = { id ->
                         nav.navigate(Routes.matchDetail(id)) {
@@ -142,6 +151,7 @@ fun F7MainApp(vm: AppViewModel, team: Team) {
                 val editVm: NewMatchViewModel = viewModel(factory = NewMatchViewModel.Factory)
                 NewMatchScreen(
                     editVm,
+                    teamName = team.name,
                     onBack = { nav.popBackStack() },
                     onCreated = { nav.popBackStack() },
                 )

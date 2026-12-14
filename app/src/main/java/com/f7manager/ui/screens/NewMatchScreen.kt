@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -36,8 +37,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.f7manager.model.Formations
@@ -55,12 +59,21 @@ import com.f7manager.ui.components.FormationSelector
 import com.f7manager.ui.components.NumberBadge
 import com.f7manager.ui.components.PickerOption
 import com.f7manager.ui.components.PlayerPickerSheet
+import com.f7manager.ui.addMatchToCalendar
 import com.f7manager.ui.components.formatDate
+import com.f7manager.ui.components.formatDateTime
+import com.f7manager.ui.components.formatTime
+import com.f7manager.ui.components.hourOf
+import com.f7manager.ui.components.minuteOf
+import com.f7manager.ui.components.toDatePickerMillis
+import com.f7manager.ui.components.withPickedDate
+import com.f7manager.ui.components.withTime
 
 /** Asistente de nuevo partido: 1) rival y convocados, 2) titulares. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NewMatchScreen(vm: NewMatchViewModel, onBack: () -> Unit, onCreated: (Long) -> Unit) {
+fun NewMatchScreen(vm: NewMatchViewModel, teamName: String, onBack: () -> Unit, onCreated: (Long) -> Unit) {
+    val context = LocalContext.current
     BackHandler(enabled = vm.step == 1) { vm.step = 0 }
 
     Scaffold(
@@ -97,7 +110,12 @@ fun NewMatchScreen(vm: NewMatchViewModel, onBack: () -> Unit, onCreated: (Long) 
                             Text("Atrás")
                         }
                         Button(
-                            onClick = { vm.save(onCreated) },
+                            onClick = {
+                                vm.save { id ->
+                                    if (vm.addToCalendar) addMatchToCalendar(context, vm.rival, teamName, vm.dateMillis)
+                                    onCreated(id)
+                                }
+                            },
                             enabled = !vm.saving,
                             modifier = Modifier.weight(1f),
                         ) { Text(if (vm.isEditing) "Guardar cambios" else "Crear partido") }
@@ -122,6 +140,7 @@ fun NewMatchScreen(vm: NewMatchViewModel, onBack: () -> Unit, onCreated: (Long) 
 @Composable
 private fun CallUpStep(vm: NewMatchViewModel, modifier: Modifier) {
     var pickingDate by remember { mutableStateOf(false) }
+    var pickingTime by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -133,9 +152,14 @@ private fun CallUpStep(vm: NewMatchViewModel, modifier: Modifier) {
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedButton(onClick = { pickingDate = true }) {
-                Icon(Icons.Default.DateRange, contentDescription = null)
-                Text("  " + formatDate(vm.dateMillis))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { pickingDate = true }) {
+                    Icon(Icons.Default.DateRange, contentDescription = null)
+                    Text("  " + formatDate(vm.dateMillis))
+                }
+                OutlinedButton(onClick = { pickingTime = true }) {
+                    Text("🕘  " + formatTime(vm.dateMillis))
+                }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -169,12 +193,12 @@ private fun CallUpStep(vm: NewMatchViewModel, modifier: Modifier) {
     }
 
     if (pickingDate) {
-        val state = rememberDatePickerState(initialSelectedDateMillis = vm.dateMillis)
+        val state = rememberDatePickerState(initialSelectedDateMillis = toDatePickerMillis(vm.dateMillis))
         DatePickerDialog(
             onDismissRequest = { pickingDate = false },
             confirmButton = {
                 TextButton(onClick = {
-                    state.selectedDateMillis?.let { vm.dateMillis = it }
+                    state.selectedDateMillis?.let { vm.dateMillis = withPickedDate(vm.dateMillis, it) }
                     pickingDate = false
                 }) { Text("Aceptar") }
             },
@@ -182,6 +206,26 @@ private fun CallUpStep(vm: NewMatchViewModel, modifier: Modifier) {
         ) {
             DatePicker(state = state)
         }
+    }
+
+    if (pickingTime) {
+        val state = rememberTimePickerState(
+            initialHour = hourOf(vm.dateMillis),
+            initialMinute = minuteOf(vm.dateMillis),
+            is24Hour = true,
+        )
+        AlertDialog(
+            onDismissRequest = { pickingTime = false },
+            title = { Text("Hora del partido") },
+            text = { TimePicker(state = state) },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.dateMillis = withTime(vm.dateMillis, state.hour, state.minute)
+                    pickingTime = false
+                }) { Text("Aceptar") }
+            },
+            dismissButton = { TextButton(onClick = { pickingTime = false }) { Text("Cancelar") } },
+        )
     }
 }
 
@@ -200,7 +244,16 @@ private fun StartersStep(vm: NewMatchViewModel, modifier: Modifier) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("vs ${vm.rival.trim()} · ${formatDate(vm.dateMillis)}", style = MaterialTheme.typography.titleMedium)
+        Text("vs ${vm.rival.trim()} · ${formatDateTime(vm.dateMillis)}", style = MaterialTheme.typography.titleMedium)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable { vm.addToCalendar = !vm.addToCalendar },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(checked = vm.addToCalendar, onCheckedChange = { vm.addToCalendar = it })
+            Text("Crear evento en Google Calendar")
+        }
         Text("Formación", style = MaterialTheme.typography.titleSmall)
         FormationSelector(selected = formation.name, onSelect = { vm.formationName = it })
         FootballField(
