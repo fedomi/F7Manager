@@ -1,0 +1,804 @@
+{
+  "liga": "Liga Diario 2026-2027",
+  "torneo": "Torneo de Apertura",
+  "fuente": "https://ligasfutbolsiete.com/liga-diario-2026-2027/clasificacion",
+  "fecha_consulta": "2026-12-14",
+  "leyenda_resultados": {
+    "V": "victoria",
+    "E": "empate",
+    "D": "derrota"
+  },
+  "grupos": [
+    {
+      "grupo": "LUNES MORATALAZ-SANTA EUGENIA",
+      "clasificacion": [
+        {
+          "posicion": 1,
+          "equipo": "Miami Me Lo Confirmo",
+          "puntos": 15,
+          "jugados": 5,
+          "ganados": 5,
+          "empatados": 0,
+          "perdidos": 0,
+          "goles_favor": 23,
+          "goles_contra": 6,
+          "diferencia_goles": 17,
+          "ultimos_resultados": [
+            "V",
+            "V",
+            "V",
+            "V",
+            "V"
+          ]
+        },
+        {
+          "posicion": 2,
+          "equipo": "Palace",
+          "puntos": 12,
+          "jugados": 4,
+          "ganados": 4,
+          "empatados": 0,
+          "perdidos": 0,
+          "goles_favor": 26,
+          "goles_contra": 3,
+          "diferencia_goles": 23,
+          "ultimos_resultados": [
+            "V",
+            "V",
+            "V",
+            "V"
+          ]
+        },
+        {
+          "posicion": 3,
+          "equipo": "Némesis Alcalá FC",
+          "puntos": 9,
+          "jugados": 4,
+          "ganados": 3,
+          "empatados": 0,
+          "perdidos": 1,
+          "goles_favor": 23,
+          "goles_contra": 12,
+          "diferencia_goles": 11,
+          "ultimos_resultados": [
+            "V",
+            "V",
+            "V",
+            "D"
+          ]
+        },
+        {
+          "posicion": 4,
+          "equipo": "Atlético Chamartín",
+          "puntos": 9,
+          "jugados": 4,
+          "ganados": 3,
+          "empatados": 0,
+          "perdidos": 1,
+          "goles_favor": 15,
+          "goles_contra": 8,
+          "diferencia_goles": 7,
+          "ultimos_resultados": [
+            "D",
+            "V",
+            "V",
+            "V"
+          ]
+        },
+        {
+          "posicion": 5,
+          "equipo": "CD Estramonio",
+          "puntos": 3,
+          "jugados": 5,
+          "ganados": 1,
+          "empatados": 0,
+          "perdidos": 4,
+          "goles_favor": 5,
+          "goles_contra": 23,
+          "diferencia_goles": -18,
+          "ultimos_resultados": [
+            "V",
+            "D",
+            "D",
+            "D",
+            "D"
+          ]
+        },
+        {
+          "posicion": 6,
+          "equipo": "Buen Suceso CF",
+          "puntos": 3,
+          "jugados": 5,
+          "ganados": 1,
+          "empatados": 0,
+          "perdidos": 4,
+          "goles_favor": 13,
+          "goles_contra": 19,
+          "diferencia_goles": -6,
+          "ultimos_resultados": [
+            "D",
+            "V",
+            "D",
+            "D",
+            "D"
+          ]
+        },
+        {
+          "posicion": 7,
+          "equipo": "Schalke Telmeto",
+          "puntos": 3,
+          "jugados": 4,
+          "ganados": 1,
+          "empatados": 0,
+          "perdidos": 3,
+          "goles_favor": 11,
+          "goles_contra": 16,
+          "diferencia_goles": -5,
+          "ultimos_resultados": [
+            "D",
+            "D",
+            "V",
+            "D"
+          ]
+        },
+        {
+          "posicion": 8,
+          "equipo": "Pucela FC",
+          "puntos": 3,
+          "jugados": 5,
+          "ganados": 1,
+          "empatados": 0,
+          "perdidos": 4,
+          "goles_favor": 13,
+          "goles_contra": 23,
+          "diferencia_goles": -10,
+          "ultimos_resultados": [
+            "D",
+            "D",
+            "D",
+            "D",
+            "V"
+          ]
+        },
+        {
+          "posicion": 9,
+          "equipo": "O'carallo 29",
+          "puntos": 3,
+          "jugados": 4,
+          "ganados": 1,
+          "empatados": 0,
+          "perdidos": 3,
+          "goles_favor": 5,
+          "goles_contra": 24,
+          "diferencia_goles": -19,
+          "ultimos_resultados": [
+            "V",
+            "D",
+            "D",
+            "D"
+          ]
+        }
+      ]
+    },
+    {
+      "grupo": "LUNES HORTALEZA-MANOTERAS",
+      "clasificacion": [
+        {
+          "posicion": 1,
+          "equipo": "CDE Vascón La Grua",
+          "puntos": 12,
+          "jugados": 5,
+          "ganados": 4,
+          "empatados": 0,
+          "perdidos": 1,
+          "goles_favor": 31,
+          "goles_contra": 13,
+          "diferencia_goles": 18,
+          "ultimos_resultados": [
+            "V",
+            "D",
+            "V",
+            "V",
+            "V"
+          ]
+        },
+        {
+          "posicion": 2,
+          "equipo": "Villanos",
+          "puntos": 10,
+          "jugados": 5,
+          "ganados": 3,
+          "empatados": 1,
+          "perdidos": 1,
+          "goles_favor": 20,
+          "goles_contra": 11,
+          "diferencia_goles": 9,
+          "ultimos_resultados": [
+            "V",
+            "V",
+            "D",
+            "V",
+            "E"
+          ]
+        },
+        {
+          "posicion": 3,
+          "equipo": "Mezcladito",
+          "puntos": 9,
+          "jugados": 5,
+          "ganados": 3,
+          "empatados": 0,
+          "perdidos": 2,
+          "goles_favor": 22,
+          "goles_contra": 20,
+          "diferencia_goles": 2,
+          "ultimos_resultados": [
+            "V",
+            "D",
+            "V",
+            "V",
+            "D"
+          ]
+        },
+        {
+          "posicion": 4,
+          "equipo": "Hispanidad FC",
+          "puntos": 8,
+          "jugados": 5,
+          "ganados": 2,
+          "empatados": 2,
+          "perdidos": 1,
+          "goles_favor": 14,
+          "goles_contra": 12,
+          "diferencia_goles": 2,
+          "ultimos_resultados": [
+            "D",
+            "E",
+            "V",
+            "E",
+            "V"
+          ]
+        },
+        {
+          "posicion": 5,
+          "equipo": "Manchourizo United",
+          "puntos": 8,
+          "jugados": 5,
+          "ganados": 2,
+          "empatados": 2,
+          "perdidos": 1,
+          "goles_favor": 22,
+          "goles_contra": 21,
+          "diferencia_goles": 1,
+          "ultimos_resultados": [
+            "D",
+            "V",
+            "V",
+            "E",
+            "E"
+          ]
+        },
+        {
+          "posicion": 6,
+          "equipo": "PSJ Madako Sport",
+          "puntos": 7,
+          "jugados": 5,
+          "ganados": 2,
+          "empatados": 1,
+          "perdidos": 2,
+          "goles_favor": 20,
+          "goles_contra": 19,
+          "diferencia_goles": 1,
+          "ultimos_resultados": [
+            "V",
+            "D",
+            "E",
+            "D",
+            "V"
+          ]
+        },
+        {
+          "posicion": 7,
+          "equipo": "Kobetas",
+          "puntos": 6,
+          "jugados": 5,
+          "ganados": 2,
+          "empatados": 0,
+          "perdidos": 3,
+          "goles_favor": 13,
+          "goles_contra": 27,
+          "diferencia_goles": -14,
+          "ultimos_resultados": [
+            "V",
+            "V",
+            "D",
+            "D",
+            "D"
+          ]
+        },
+        {
+          "posicion": 8,
+          "equipo": "Questra Team",
+          "puntos": 4,
+          "jugados": 5,
+          "ganados": 1,
+          "empatados": 1,
+          "perdidos": 3,
+          "goles_favor": 19,
+          "goles_contra": 26,
+          "diferencia_goles": -7,
+          "ultimos_resultados": [
+            "D",
+            "V",
+            "D",
+            "D",
+            "E"
+          ]
+        },
+        {
+          "posicion": 9,
+          "equipo": "Petados FC",
+          "puntos": 4,
+          "jugados": 5,
+          "ganados": 1,
+          "empatados": 1,
+          "perdidos": 3,
+          "goles_favor": 20,
+          "goles_contra": 21,
+          "diferencia_goles": -1,
+          "ultimos_resultados": [
+            "D",
+            "D",
+            "E",
+            "V",
+            "D"
+          ]
+        },
+        {
+          "posicion": 10,
+          "equipo": "Olympic D Tiberio",
+          "puntos": 2,
+          "jugados": 5,
+          "ganados": 0,
+          "empatados": 2,
+          "perdidos": 3,
+          "goles_favor": 13,
+          "goles_contra": 24,
+          "diferencia_goles": -11,
+          "ultimos_resultados": [
+            "D",
+            "E",
+            "D",
+            "D",
+            "E"
+          ]
+        }
+      ]
+    },
+    {
+      "grupo": "DIARIO BARRIO DEL PILAR",
+      "clasificacion": [
+        {
+          "posicion": 1,
+          "equipo": "Panenca FC",
+          "puntos": 16,
+          "jugados": 6,
+          "ganados": 5,
+          "empatados": 1,
+          "perdidos": 0,
+          "goles_favor": 29,
+          "goles_contra": 14,
+          "diferencia_goles": 15,
+          "ultimos_resultados": [
+            "V",
+            "V",
+            "V",
+            "E",
+            "V"
+          ]
+        },
+        {
+          "posicion": 2,
+          "equipo": "SK",
+          "puntos": 15,
+          "jugados": 5,
+          "ganados": 5,
+          "empatados": 0,
+          "perdidos": 0,
+          "goles_favor": 35,
+          "goles_contra": 15,
+          "diferencia_goles": 20,
+          "ultimos_resultados": [
+            "V",
+            "V",
+            "V",
+            "V",
+            "V"
+          ]
+        },
+        {
+          "posicion": 3,
+          "equipo": "Real Cubata FC",
+          "puntos": 13,
+          "jugados": 6,
+          "ganados": 4,
+          "empatados": 1,
+          "perdidos": 1,
+          "goles_favor": 29,
+          "goles_contra": 23,
+          "diferencia_goles": 6,
+          "ultimos_resultados": [
+            "V",
+            "D",
+            "V",
+            "V",
+            "E"
+          ]
+        },
+        {
+          "posicion": 4,
+          "equipo": "Chamartín",
+          "puntos": 10,
+          "jugados": 6,
+          "ganados": 3,
+          "empatados": 1,
+          "perdidos": 2,
+          "goles_favor": 23,
+          "goles_contra": 13,
+          "diferencia_goles": 10,
+          "ultimos_resultados": [
+            "D",
+            "V",
+            "D",
+            "V",
+            "E"
+          ]
+        },
+        {
+          "posicion": 5,
+          "equipo": "La Reconquista FC",
+          "puntos": 9,
+          "jugados": 6,
+          "ganados": 3,
+          "empatados": 0,
+          "perdidos": 3,
+          "goles_favor": 24,
+          "goles_contra": 33,
+          "diferencia_goles": -9,
+          "ultimos_resultados": [
+            "V",
+            "D",
+            "V",
+            "D",
+            "D"
+          ]
+        },
+        {
+          "posicion": 6,
+          "equipo": "Atlético Aviación",
+          "puntos": 4,
+          "jugados": 5,
+          "ganados": 1,
+          "empatados": 1,
+          "perdidos": 3,
+          "goles_favor": 17,
+          "goles_contra": 23,
+          "diferencia_goles": -6,
+          "ultimos_resultados": [
+            "D",
+            "D",
+            "V",
+            "E",
+            "D"
+          ]
+        },
+        {
+          "posicion": 7,
+          "equipo": "Inafuma y Beben 3.0",
+          "puntos": 3,
+          "jugados": 6,
+          "ganados": 1,
+          "empatados": 0,
+          "perdidos": 5,
+          "goles_favor": 28,
+          "goles_contra": 35,
+          "diferencia_goles": -7,
+          "ultimos_resultados": [
+            "V",
+            "D",
+            "D",
+            "D",
+            "D"
+          ]
+        },
+        {
+          "posicion": 8,
+          "equipo": "Nottingham Prisa 2.0",
+          "puntos": 3,
+          "jugados": 5,
+          "ganados": 1,
+          "empatados": 0,
+          "perdidos": 4,
+          "goles_favor": 22,
+          "goles_contra": 30,
+          "diferencia_goles": -8,
+          "ultimos_resultados": [
+            "D",
+            "D",
+            "D",
+            "D",
+            "V"
+          ]
+        },
+        {
+          "posicion": 9,
+          "equipo": "Bellota FC",
+          "puntos": 3,
+          "jugados": 5,
+          "ganados": 1,
+          "empatados": 0,
+          "perdidos": 4,
+          "goles_favor": 15,
+          "goles_contra": 30,
+          "diferencia_goles": -15,
+          "ultimos_resultados": [
+            "D",
+            "D",
+            "D",
+            "D",
+            "V"
+          ]
+        },
+        {
+          "posicion": 10,
+          "equipo": "Muertos FC",
+          "puntos": 0,
+          "jugados": 2,
+          "ganados": 0,
+          "empatados": 0,
+          "perdidos": 2,
+          "goles_favor": 0,
+          "goles_contra": 6,
+          "diferencia_goles": -6,
+          "ultimos_resultados": [
+            "D",
+            "D"
+          ]
+        }
+      ]
+    },
+    {
+      "grupo": "JUEVES MORATALAZ-ST EUGENIA G1",
+      "clasificacion": [
+        {
+          "posicion": 1,
+          "equipo": "Crápulas FC",
+          "puntos": 22,
+          "jugados": 9,
+          "ganados": 7,
+          "empatados": 1,
+          "perdidos": 1,
+          "goles_favor": 46,
+          "goles_contra": 19,
+          "diferencia_goles": 27,
+          "ultimos_resultados": [
+            "V",
+            "V",
+            "V",
+            "V",
+            "V"
+          ]
+        },
+        {
+          "posicion": 2,
+          "equipo": "La Churre",
+          "puntos": 21,
+          "jugados": 8,
+          "ganados": 7,
+          "empatados": 0,
+          "perdidos": 1,
+          "goles_favor": 54,
+          "goles_contra": 21,
+          "diferencia_goles": 33,
+          "ultimos_resultados": [
+            "V",
+            "V",
+            "V",
+            "V",
+            "V"
+          ]
+        },
+        {
+          "posicion": 3,
+          "equipo": "Ua Dnipro",
+          "puntos": 18,
+          "jugados": 7,
+          "ganados": 6,
+          "empatados": 0,
+          "perdidos": 1,
+          "goles_favor": 47,
+          "goles_contra": 16,
+          "diferencia_goles": 31,
+          "ultimos_resultados": [
+            "V",
+            "V",
+            "V",
+            "D",
+            "V"
+          ]
+        },
+        {
+          "posicion": 4,
+          "equipo": "Las Águilas de Kazaj",
+          "puntos": 16,
+          "jugados": 8,
+          "ganados": 5,
+          "empatados": 1,
+          "perdidos": 2,
+          "goles_favor": 19,
+          "goles_contra": 11,
+          "diferencia_goles": 8,
+          "ultimos_resultados": [
+            "V",
+            "D",
+            "V",
+            "V",
+            "D"
+          ]
+        },
+        {
+          "posicion": 5,
+          "equipo": "Los Chavales",
+          "puntos": 15,
+          "jugados": 7,
+          "ganados": 5,
+          "empatados": 0,
+          "perdidos": 2,
+          "goles_favor": 22,
+          "goles_contra": 26,
+          "diferencia_goles": -4,
+          "ultimos_resultados": [
+            "D",
+            "V",
+            "D",
+            "V",
+            "V"
+          ]
+        },
+        {
+          "posicion": 6,
+          "equipo": "Arenales FC",
+          "puntos": 12,
+          "jugados": 8,
+          "ganados": 4,
+          "empatados": 0,
+          "perdidos": 4,
+          "goles_favor": 35,
+          "goles_contra": 32,
+          "diferencia_goles": 3,
+          "ultimos_resultados": [
+            "D",
+            "V",
+            "D",
+            "D",
+            "V"
+          ]
+        },
+        {
+          "posicion": 7,
+          "equipo": "Real Mahoudrid",
+          "puntos": 10,
+          "jugados": 8,
+          "ganados": 3,
+          "empatados": 1,
+          "perdidos": 4,
+          "goles_favor": 30,
+          "goles_contra": 42,
+          "diferencia_goles": -12,
+          "ultimos_resultados": [
+            "D",
+            "D",
+            "D",
+            "D",
+            "V"
+          ]
+        },
+        {
+          "posicion": 8,
+          "equipo": "Sancionado FC",
+          "puntos": 10,
+          "jugados": 9,
+          "ganados": 3,
+          "empatados": 1,
+          "perdidos": 5,
+          "goles_favor": 32,
+          "goles_contra": 33,
+          "diferencia_goles": -1,
+          "ultimos_resultados": [
+            "E",
+            "V",
+            "D",
+            "V",
+            "D"
+          ]
+        },
+        {
+          "posicion": 9,
+          "equipo": "Talacha FC",
+          "puntos": 9,
+          "jugados": 8,
+          "ganados": 3,
+          "empatados": 0,
+          "perdidos": 5,
+          "goles_favor": 26,
+          "goles_contra": 28,
+          "diferencia_goles": -2,
+          "ultimos_resultados": [
+            "V",
+            "D",
+            "V",
+            "D",
+            "V"
+          ]
+        },
+        {
+          "posicion": 10,
+          "equipo": "Sporting Moratalaz",
+          "puntos": 7,
+          "jugados": 9,
+          "ganados": 2,
+          "empatados": 1,
+          "perdidos": 6,
+          "goles_favor": 28,
+          "goles_contra": 42,
+          "diferencia_goles": -14,
+          "ultimos_resultados": [
+            "E",
+            "V",
+            "V",
+            "D",
+            "D"
+          ]
+        },
+        {
+          "posicion": 11,
+          "equipo": "Schenker FC",
+          "puntos": 4,
+          "jugados": 9,
+          "ganados": 1,
+          "empatados": 1,
+          "perdidos": 7,
+          "goles_favor": 17,
+          "goles_contra": 37,
+          "diferencia_goles": -20,
+          "ultimos_resultados": [
+            "D",
+            "D",
+            "D",
+            "D",
+            "D"
+          ]
+        },
+        {
+          "posicion": 12,
+          "equipo": "Error 404 FC",
+          "puntos": 0,
+          "jugados": 8,
+          "ganados": 0,
+          "empatados": 0,
+          "perdidos": 8,
+          "goles_favor": 11,
+          "goles_contra": 60,
+          "diferencia_goles": -49,
+          "ultimos_resultados": [
+            "D",
+            "D",
+            "D",
+            "D",
+            "D"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+name: Actualizar clasificación
+
+# Cada martes a las 13:00 (hora de Madrid). GitHub usa UTC, así que hay dos horarios
+# (12:00 UTC en invierno, 11:00 UTC en verano) y el primer paso descarta el que no toca.
+on:
+  schedule:
+    - cron: '0 11 * * 2'
+    - cron: '0 12 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-clasificacion
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Comprobar la hora en Madrid
+        id: hora
+        run: |
+          HORA=$(TZ=Europe/Madrid date +%H)
+          echo "Hora en Madrid: $HORA"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$HORA" != "13" ]; then
+            echo "seguir=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "seguir=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.hora.outputs.seguir == 'si'
+
+      - uses: actions/setup-node@v4
+        if: steps.hora.outputs.seguir == 'si'
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+
+      - name: Instalar Playwright
+        if: steps.hora.outputs.seguir == 'si'
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Leer la clasificación
+        if: steps.hora.outputs.seguir == 'si'
+        working-directory: tools
+        run: node scrape-standings.mjs
+
+      - name: Guardar si ha cambiado
+        if: steps.hora.outputs.seguir == 'si'
+        run: |
+          if git diff --quiet -- data/clasificacion.json; then
+            echo "La clasificación no ha cambiado."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/clasificacion.json
+          git commit -m "Actualizar clasificación ($(TZ=Europe/Madrid date +%F))"
+          git push

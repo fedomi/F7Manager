@@ -49,6 +49,13 @@ class StandingsStore(context: Context) {
         parse(context.assets.open(FILE_NAME).bufferedReader().use { it.readText() })
     }
 
+    /** Guarda un JSON ya validado como clasificación actual. */
+    suspend fun save(text: String): Standings = withContext(Dispatchers.IO) {
+        val standings = parse(text)
+        localFile.writeText(text)
+        standings
+    }
+
     /** Importa un JSON elegido por el usuario. Lanza una excepción si el archivo no es válido. */
     suspend fun import(uri: Uri): Standings = withContext(Dispatchers.IO) {
         val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }

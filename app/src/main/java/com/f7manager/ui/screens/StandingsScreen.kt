@@ -20,10 +20,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.f7manager.data.StandingRow
 import com.f7manager.data.StandingsGroup
 import com.f7manager.ui.StandingsViewModel
+import com.f7manager.ui.formatIsoDay
 import com.f7manager.ui.theme.DrawColor
 import com.f7manager.ui.theme.LossColor
 import com.f7manager.ui.theme.WinColor
@@ -81,14 +85,33 @@ fun StandingsScreen(vm: StandingsViewModel, teamName: String) {
         if (uri != null) vm.import(uri) { msg -> scope.launch { snackbar.showSnackbar(msg) } }
     }
     var selectedGroup by rememberSaveable { mutableStateOf(DEFAULT_STANDINGS_GROUP) }
+    var menuOpen by remember { mutableStateOf(false) }
+    val update = { vm.update(context) { msg -> scope.launch { snackbar.showSnackbar(msg) } } }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Clasificación") },
                 actions = {
-                    IconButton(onClick = { picker.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Actualizar desde un archivo JSON")
+                    if (vm.updating) {
+                        CircularProgressIndicator(Modifier.padding(horizontal = 12.dp).size(24.dp), strokeWidth = 2.dp)
+                    } else {
+                        TextButton(onClick = update) {
+                            Icon(Icons.Default.Refresh, contentDescription = null)
+                            Text(" Actualizar")
+                        }
+                    }
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "Más opciones")
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Cargar archivo JSON…") },
+                            onClick = {
+                                menuOpen = false
+                                picker.launch(arrayOf("application/json", "text/plain", "*/*"))
+                            },
+                        )
                     }
                 },
             )
@@ -120,7 +143,7 @@ fun StandingsScreen(vm: StandingsViewModel, teamName: String) {
             )
             data.updated?.let {
                 Text(
-                    "Actualizado: ${formatIsoDate(it)}",
+                    "Actualizado: ${formatIsoDay(it)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -161,7 +184,7 @@ fun StandingsScreen(vm: StandingsViewModel, teamName: String) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                "Pulsa ↻ arriba para cargar un JSON más reciente (por ejemplo desde Google Drive).",
+                "Se actualiza sola cada martes a las 13:00. Pulsa «Actualizar» para traer los datos al momento.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -266,8 +289,3 @@ private fun isSameTeam(rowTeam: String, myTeam: String): Boolean {
     return a.contains(b) || b.contains(a)
 }
 
-/** "2026-12-14" -> "14/12/2026" */
-private fun formatIsoDate(iso: String): String {
-    val parts = iso.take(10).split("-")
-    return if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else iso
-}

@@ -1,0 +1,12 @@
+{
+  "name": "f7manager-tools",
+  "private": true,
+  "type": "module",
+  "description": "Scripts de mantenimiento de F7Manager (actualizar la clasificación).",
+  "scripts": {
+    "clasificacion": "node scrape-standings.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

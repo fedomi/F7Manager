@@ -1,5 +1,6 @@
 package com.f7manager.ui
 
+import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,6 +28,8 @@ import com.f7manager.data.PlayerPosition
 import com.f7manager.data.PlayerStats
 import com.f7manager.data.Standings
 import com.f7manager.data.StandingsStore
+import com.f7manager.data.StandingsSource
+import com.f7manager.data.StandingsUpdater
 import com.f7manager.data.Team
 import com.f7manager.model.Formations
 import com.f7manager.ui.components.todayAt
@@ -329,12 +332,50 @@ class StandingsViewModel(private val store: StandingsStore) : ViewModel() {
         private set
     var loadError by mutableStateOf<String?>(null)
         private set
+    /** true mientras se actualiza desde internet. */
+    var updating by mutableStateOf(false)
+        private set
 
     init {
         viewModelScope.launch {
             runCatching { store.load() }
                 .onSuccess { standings = it }
                 .onFailure { loadError = "No se pudo cargar la clasificación" }
+            // Si los datos son de antes del último martes a las 13:00, intenta traer los de GitHub sin molestar.
+            if (StandingsUpdater.isStale(standings?.updated)) {
+                StandingsUpdater.fromGitHub()?.let { text ->
+                    val remote = runCatching { StandingsStore.parse(text) }.getOrNull()
+                    if (remote != null && isNewer(remote)) {
+                        runCatching { store.save(text) }.onSuccess { standings = it }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun isNewer(s: Standings): Boolean = (s.updated ?: "") >= (standings?.updated ?: "")
+
+    /** Actualización manual: primero la web, después GitHub. */
+    fun update(context: Context, onResult: (String) -> Unit) {
+        if (updating) return
+        updating = true
+        viewModelScope.launch {
+            var source: StandingsSource? = null
+            var text = StandingsUpdater.fromWeb(context, standings)
+            if (text != null) source = StandingsSource.WEB else {
+                text = StandingsUpdater.fromGitHub()
+                if (text != null) source = StandingsSource.GITHUB
+            }
+            val saved = text?.let { t -> runCatching { store.save(t) }.getOrNull() }
+            if (saved != null && source != null) {
+                standings = saved
+                loadError = null
+                onResult("Clasificación actualizada (${source.label})")
+            } else {
+                val date = standings?.updated?.let { formatIsoDay(it) } ?: "antes"
+                onResult("No se ha podido actualizar. Se mantienen los datos del $date")
+            }
+            updating = false
         }
     }
 
@@ -416,4 +457,10 @@ class LeagueImportViewModel(private val repo: F7Repository) : ViewModel() {
             initializer { LeagueImportViewModel(repository()) }
         }
     }
+}
+
+/** "2026-12-14" -> "14/12/2026" */
+fun formatIsoDay(iso: String): String {
+    val parts = iso.take(10).split("-")
+    return if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else iso
 }

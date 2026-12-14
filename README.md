@@ -20,7 +20,7 @@ App Android para gestionar un equipo de fútbol 7.
      **Añadir pendientes a Google Calendar**: crea (o actualiza) de una vez los eventos "⚽ Rival" de los partidos pendientes en el calendario que elijas.
   4. Mientras el partido no esté cerrado puedes **editar la convocatoria y la alineación**.
   5. Al terminar, **cierras el partido** con el resultado y los **goleadores**. El resultado se puede editar luego.
-- **Clasificación**: tabla del grupo LUNES HORTALEZA-MANOTERAS de la Liga Diario (con el resto de grupos del archivo en pestañas), tu equipo resaltado y los últimos resultados. Con ↻ cargas un JSON más reciente desde el móvil (por ejemplo, de Google Drive).
+- **Clasificación**: tabla del grupo LUNES HORTALEZA-MANOTERAS de la Liga Diario (con el resto de grupos del archivo en pestañas), tu equipo resaltado y los últimos resultados. Botón **Actualizar**: lee al momento la clasificación de la web pública de la liga y, si no puede, descarga la última copia de GitHub (`data/clasificacion.json`). Al abrir la pestaña, si los datos son de antes del último martes a las 13:00, trae los de GitHub sin hacer nada más. En ⋮ › «Cargar archivo JSON…» puedes cargar uno a mano.
 
 Los datos se guardan en el móvil (base de datos Room), sin conexión a internet.
 
@@ -48,3 +48,13 @@ app/src/main/java/com/f7manager/
     ├── components/          Campo de fútbol, selector de jugadores, diálogos
     └── screens/             Pantallas
 ```
+
+## Actualización automática de la clasificación
+
+El workflow `.github/workflows/actualizar-clasificacion.yml` (GitHub Actions) se ejecuta **cada martes a las 13:00 (hora de Madrid)**:
+abre la página pública de la clasificación con Playwright, extrae las tablas con `app/src/main/assets/extract_standings.js`
+(el mismo script que usa la app), comprueba que los números cuadran (puntos, partidos y diferencia de goles) y, si todo está bien,
+guarda `data/clasificacion.json` y hace commit. Si algo falla, el workflow falla (GitHub te avisa por correo) y se mantiene el archivo anterior.
+
+- **Ejecutarlo a mano**: en GitHub, pestaña *Actions* › «Actualizar clasificación» › *Run workflow*.
+- **Probarlo en el PC**: `cd tools && npm install && npx playwright install chromium && node scrape-standings.mjs`.
